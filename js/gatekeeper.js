@@ -6,6 +6,7 @@ let enteredPin = '';
 let isSettingUpNewPin = false;
 let forcePinSetup = false;
 let tempPinForSetup = '';
+let isVerifyingPin = false;
 let lastActiveTimestamp = Date.now();
 const AUTO_LOCK_TIMEOUT_MS = 1 * 60 * 1000; // 1 minute auto-lock window
 
@@ -66,7 +67,9 @@ function initAutoLockEngine() {
 
   setInterval(() => {
     if (sessionStorage.getItem('MYFOLIOAI_UNLOCKED') === 'true') {
-      if (Date.now() - lastActiveTimestamp >= AUTO_LOCK_TIMEOUT_MS) {
+      const isCloudBusy = (typeof activeSyncAbortController !== 'undefined' && activeSyncAbortController !== null) ||
+        (typeof activeBackupAbortController !== 'undefined' && activeBackupAbortController !== null);
+      if (!isCloudBusy && Date.now() - lastActiveTimestamp >= AUTO_LOCK_TIMEOUT_MS) {
         lockApplicationNow();
       }
     }
@@ -270,12 +273,17 @@ function updatePinDots() {
 }
 
 async function pressPinDigit(digit) {
-  if (enteredPin.length >= 4) return;
+  if (isVerifyingPin || enteredPin.length >= 4) return;
   enteredPin += digit;
   updatePinDots();
 
   if (enteredPin.length === 4) {
-    await handlePinVerification();
+    isVerifyingPin = true;
+    try {
+      await handlePinVerification();
+    } finally {
+      isVerifyingPin = false;
+    }
   }
 }
 
