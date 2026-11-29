@@ -248,16 +248,26 @@ th.sortable:hover {
   z-index: 3;
 }
 
-.dash-metric-slot.is-active.slant-right {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-}
+@media (min-width: 1024px) {
+  .dash-metric-slot.is-active.slant-right {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
 
-.dash-metric-slot.is-active.slant-left {
-  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
-}
+  .dash-metric-slot.is-active.slant-left {
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  }
 
-.dash-metric-slot.is-active.slant-both {
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  .dash-metric-slot.is-active.slant-both {
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+
+  .dash-unified-strip > .dash-metric-slot.hide-left-divider {
+    border-left-color: transparent !important;
+  }
+
+  .dash-unified-strip > .dash-metric-slot.hide-right-divider {
+    border-right-color: transparent !important;
+  }
 }
 
 .dash-metric-slot.is-active .dash-slot-label,
@@ -276,15 +286,6 @@ th.sortable:hover {
 
 .dash-metric-slot.is-active .dash-slot-progress-fill {
   background: linear-gradient(90deg, #60A5FA 0%, #93C5FD 100%) !important;
-}
-
-@media (min-width: 640px) {
-  .dash-unified-strip > .dash-metric-slot.hide-left-divider {
-    border-left-color: transparent !important;
-  }
-  .dash-unified-strip > .dash-metric-slot.hide-right-divider {
-    border-right-color: transparent !important;
-  }
 }
 
 /* ============================================================================
@@ -364,6 +365,11 @@ th.sortable:hover {
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 100%);
   border: 1.5px solid #93C5FD;
   box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+}
+
+.prod-circuit-chip.items-center {
+  flex-direction: row;
+  justify-content: flex-start;
 }
 
 .dark .prod-circuit-chip {
