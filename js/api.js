@@ -369,13 +369,20 @@ if (data && Array.isArray(data.quotes) && data.quotes.length > 0) {
   initHomeQuotesTicker(data.quotes);
 }
 
+if (typeof bumpTxVersion === 'function') bumpTxVersion();
+const freshSnap = typeof getCachedEngineData === 'function' ? getCachedEngineData() : null;
+if (freshSnap && typeof pruneInactiveLocalPrices === 'function') {
+  pruneInactiveLocalPrices(freshSnap.holdings, true);
+}
+
 updateSyncUI('Synced');
-recalculateAndRender(true);
+recalculateAndRender(false);
 return true;
 } catch (err) {
 console.error('Failed to sync with Google Sheet:', err);
 updateSyncUI('Not synced');
-recalculateAndRender(true);
+if (typeof bumpTxVersion === 'function') bumpTxVersion();
+recalculateAndRender(false);
 return false;
 } finally {
 clearTimeout(timeoutId);
@@ -430,25 +437,23 @@ return null;
 
 function persistManualPrice(stock, ltp) {
 const sym = stock.toUpperCase().trim();
-const priceObj = { ltp: ltp };
+const nowStamp = typeof formatShortTimestamp === 'function' ? formatShortTimestamp(new Date()) : '';
+const priceObj = { ltp: ltp, lastUpdated: nowStamp };
 savedManualPrices[sym] = priceObj;
 marketPrices[sym] = priceObj;
 
 saveJsonStorage(MANUAL_PRICES_KEY, savedManualPrices);
 recordPriceUpdateTimestamp();
 
+const activeSymbols = (typeof getCachedEngineData === 'function' && typeof pruneInactiveLocalPrices === 'function')
+  ? pruneInactiveLocalPrices(getCachedEngineData().holdings, false)
+  : null;
+
 sendToSheet({
 action: 'savePrices',
-prices: { [sym]: priceObj }
+prices: { [sym]: priceObj },
+activeSymbols: activeSymbols
 });
-}
-
-function persistTaxChallan(challan) {
-  if (!challan || !cloudScriptUrl) return;
-  sendToSheet({
-    action: 'saveTaxChallan',
-    challan
-  });
 }
 async function triggerManualDatabaseBackup() {
 closeSettingsDropdown();
