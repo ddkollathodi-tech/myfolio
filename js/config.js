@@ -132,9 +132,16 @@ function parseLocalDate(dateVal) {
   if (!dateVal) return new Date(NaN);
   if (dateVal instanceof Date) return new Date(dateVal.getTime());
   const str = String(dateVal).trim();
-  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
-  if (isoMatch) {
-    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  const isoDateMatch = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(str);
+  if (isoDateMatch) {
+    return new Date(
+      Number(isoDateMatch[1]),
+      Number(isoDateMatch[2]) - 1,
+      Number(isoDateMatch[3]),
+      Number(isoDateMatch[4] || 0),
+      Number(isoDateMatch[5] || 0),
+      Number(isoDateMatch[6] || 0)
+    );
   }
   return new Date(str);
 }
@@ -185,7 +192,8 @@ function formatCompactIndian(val) {
 }
 
 function getFinancialYear(dateStr) {
-  const d = parseLocalDate(dateStr);
+  const parsed = parseLocalDate(dateStr);
+  const d = isNaN(parsed.getTime()) ? new Date() : parsed;
   const year = d.getFullYear();
   const month = d.getMonth() + 1;
   return month >= 4 ? `FY ${year}-${String(year + 1).slice(-2)}` : `FY ${year - 1}-${String(year).slice(-2)}`;
