@@ -564,12 +564,48 @@ wrap.classList.toggle('hidden', !hidden);
 if (chev) chev.classList.toggle('rotate-180', hidden);
 }
 
+function pruneInactiveLocalPrices(activeHoldingsList, syncToCloud = false) {
+  const activeSet = new Set(
+    (Array.isArray(activeHoldingsList) ? activeHoldingsList : [])
+      .map(h => String(h && h.stock || '').trim().toUpperCase())
+      .filter(Boolean)
+  );
+
+  let removedAny = false;
+  [savedManualPrices, marketPrices].forEach(mapObj => {
+    if (!mapObj || typeof mapObj !== 'object') return;
+    Object.keys(mapObj).forEach(sym => {
+      const cleanSym = String(sym || '').trim().toUpperCase();
+      if (!activeSet.has(cleanSym)) {
+        delete mapObj[sym];
+        removedAny = true;
+      }
+    });
+  });
+
+  if (removedAny) {
+    localStorage.setItem(MANUAL_PRICES_KEY, JSON.stringify(savedManualPrices));
+  }
+
+  if (syncToCloud && removedAny && typeof cloudScriptUrl !== 'undefined' && cloudScriptUrl && typeof sendToSheet === 'function') {
+    sendToSheet({
+      action: 'pruneInactivePrices',
+      activeSymbols: Array.from(activeSet)
+    });
+  }
+
+  return Array.from(activeSet);
+}
+
 /* ---------------- MASTER RECALCULATE & RENDER ---------------- */
 function recalculateAndRender(dataMutated = false) {
 if (dataMutated) {
 bumpTxVersion();
 }
 const data = getCachedEngineData();
+if (dataMutated) {
+pruneInactiveLocalPrices(data.holdings, true);
+}
 
 syncDashboardKpiMasks();
 
@@ -789,12 +825,18 @@ aggMap[lot.stock].totalQty += lot.qty;
 aggMap[lot.stock].totalCost += (lot.qty * lot.price);
 });
 
+const combinedLtpMap = Object.create(null);
+(Array.isArray(data.holdings) ? data.holdings : []).forEach(ch => {
+if (ch && ch.stock && Number(ch.ltp) > 0) {
+combinedLtpMap[ch.stock] = Number(ch.ltp);
+}
+});
+
 Object.keys(aggMap).forEach(stock => {
 const item = aggMap[stock];
 if (item.totalQty > 0) {
 const wap = item.totalCost / item.totalQty;
-const liveData = marketPrices[stock];
-const ltp = (liveData && Number(liveData.ltp) > 0) ? Number(liveData.ltp) : wap;
+const ltp = combinedLtpMap[stock] > 0 ? combinedLtpMap[stock] : wap;
 const curVal = item.totalQty * ltp;
 const invVal = item.totalCost;
 const pnlVal = curVal - invVal;
@@ -4322,13 +4364,23 @@ marketPrices[sym] = { ltp: val };
 }
 });
 
+const activeSymbols = pruneInactiveLocalPrices(getCachedEngineData().holdings, false);
 const hasChanges = Object.keys(changedPrices).length > 0;
 if (hasChanges) {
+const nowStamp = formatShortTimestamp(new Date());
+Object.keys(changedPrices).forEach(sym => {
+if (savedManualPrices[sym]) savedManualPrices[sym].lastUpdated = nowStamp;
+if (marketPrices[sym]) marketPrices[sym].lastUpdated = nowStamp;
+});
 localStorage.setItem(MANUAL_PRICES_KEY, JSON.stringify(savedManualPrices));
 recordPriceUpdateTimestamp();
 
 if (cloudScriptUrl) {
-sendToSheet({ action: 'savePrices', prices: changedPrices });
+sendToSheet({
+action: 'savePrices',
+prices: changedPrices,
+activeSymbols: activeSymbols
+});
 }
 }
 
