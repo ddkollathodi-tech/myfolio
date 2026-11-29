@@ -30,6 +30,36 @@ function computeEngine(txListOverride) {
   const fyRealized = {};
   const taxClosedLots = [];
   const purificationLots = [];
+  const lastBuyTimeMap = Object.create(null);
+
+  function recordAcquisitionTime(sym, dateStr) {
+    if (!sym || !dateStr) return;
+    const t = parseLocalDate(dateStr).getTime();
+    if (!isNaN(t) && (!lastBuyTimeMap[sym] || t > lastBuyTimeMap[sym])) {
+      lastBuyTimeMap[sym] = t;
+    }
+  }
+
+  function parsePriceTimestampMs(rawTs) {
+    if (!rawTs || typeof rawTs !== 'string') return NaN;
+    const trimmed = rawTs.trim();
+    // Format from Code.gs / formatShortTimestamp: "dd-MM, HH:mm"
+    const m = trimmed.match(/^(\d{1,2})-(\d{1,2}),\s*(\d{1,2}):(\d{2})$/);
+    if (m) {
+      const now = new Date();
+      const day = Number(m[1]);
+      const monthIdx = Number(m[2]) - 1;
+      let year = now.getFullYear();
+      const candidate = new Date(year, monthIdx, day, Number(m[3]), Number(m[4]), 59);
+      // If candidate month/day is in the future relative to today, it belongs to prior year
+      if (candidate.getTime() > now.getTime() + 86400000) {
+        year -= 1;
+      }
+      return new Date(year, monthIdx, day, Number(m[3]), Number(m[4]), 59).getTime();
+    }
+    const isoParsed = parseLocalDate(trimmed);
+    return isNaN(isoParsed.getTime()) ? NaN : isoParsed.getTime();
+  }
 
   let runningCash = 0;
   let netInvested = 0;
@@ -101,6 +131,7 @@ function computeEngine(txListOverride) {
           rawAccountCashMap[acct] -= buyCost;
         }
 
+        recordAcquisitionTime(stock, tx.date);
         pushFifoLot({
           id: tx.id || `LOT_${seqIdx}`,
           date: tx.date,
@@ -207,6 +238,7 @@ function computeEngine(txListOverride) {
       }
 
       case 'BONUS':
+        recordAcquisitionTime(stock, tx.date);
         pushFifoLot({
           id: tx.id || `LOT_${seqIdx}`,
           date: tx.date,
@@ -230,6 +262,7 @@ function computeEngine(txListOverride) {
       }
 
       case 'DEMERGER':
+        recordAcquisitionTime(stock, tx.date);
         pushFifoLot({
           id: tx.id || `LOT_${seqIdx}`,
           date: tx.date,
@@ -279,7 +312,12 @@ function computeEngine(txListOverride) {
     if (item.qty > 0) {
       const wap = item.cost / item.qty;
       const liveData = marketPrices[stock];
-      const ltp = (liveData && Number(liveData.ltp) > 0) ? Number(liveData.ltp) : wap;
+      const lastBuyMs = lastBuyTimeMap[stock] || 0;
+      const priceTsMs = liveData ? parsePriceTimestampMs(liveData.lastUpdated) : NaN;
+      const isPriceStaleForNewBuy = lastBuyMs > 0 && !isNaN(priceTsMs) && priceTsMs < lastBuyMs;
+      const ltp = (!isPriceStaleForNewBuy && liveData && Number(liveData.ltp) > 0)
+        ? Number(liveData.ltp)
+        : wap;
       const curVal = item.qty * ltp;
       const invVal = item.cost;
       const pnlVal = curVal - invVal;
