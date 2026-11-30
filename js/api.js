@@ -242,6 +242,11 @@ function mergeDonationsById(incomingDonations) {
 }
 
 async function fetchFromGoogleSheet() {
+/* === DEMO MODE START: Block live Google Sheet reads during Demo Mode === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  return false;
+}
+/* === DEMO MODE END === */
 if (!cloudScriptUrl) return false;
 
 if (activeSyncAbortController) {
@@ -393,6 +398,11 @@ activeSyncAbortController = null;
 }
 
 async function sendToSheet(payload, returnJson = false, signal = null) {
+/* === DEMO MODE START: Block live Google Sheet writes during Demo Mode === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  return returnJson ? { status: 'success', demo: true } : true;
+}
+/* === DEMO MODE END === */
 if (!cloudScriptUrl) return null;
 
 try {
@@ -457,6 +467,16 @@ activeSymbols: activeSymbols
 }
 async function triggerManualDatabaseBackup() {
 closeSettingsDropdown();
+/* === DEMO MODE START: Block Drive vault backup during Demo Mode === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  openBackupResultModal(
+    false,
+    'Disabled in Demo Mode',
+    'Exit Demo Mode first before running a live Google Drive database backup.'
+  );
+  return;
+}
+/* === DEMO MODE END === */
 if (!cloudScriptUrl) {
 openBackupResultModal(
 false,
@@ -533,6 +553,12 @@ document.getElementById('syncModal').classList.add('hidden');
 }
 
 function saveAndFetchCloud() {
+/* === DEMO MODE START: Prevent changing cloud link while in Demo Mode === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  alert('Exit Demo Mode first before modifying Google Sheets Sync settings.');
+  return;
+}
+/* === DEMO MODE END === */
 const urlInput = document.getElementById('scriptUrlInput');
 const tokenInput = document.getElementById('apiTokenInput');
 
