@@ -171,7 +171,7 @@ const DEFAULT_HOME_QUOTES = [
 ];
 
 // Quote rotation interval (20 seconds per quote)
-const HOME_QUOTE_INTERVAL_MS = 20000;
+const HOME_QUOTE_INTERVAL_MS = 13000;
 
 let homeQuotesList = [...DEFAULT_HOME_QUOTES];
 let homeQuoteIndex = 0;
