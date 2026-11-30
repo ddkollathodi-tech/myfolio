@@ -409,6 +409,19 @@ class="hidden absolute right-0 mt-2 w-64 max-h-[72vh] overflow-y-auto overscroll
 <span>Export Excel Report (.xlsx)</span>
 </button>
 </div>
+
+<!-- === DEMO MODE START: Settings Menu Toggle === -->
+<div class="py-1">
+<div class="px-3.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Showcase Sandbox</div>
+<button type="button" onclick="toggleDemoMode(event)" class="w-full flex items-center justify-between px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition font-medium">
+<span class="flex items-center">
+<i data-lucide="presentation" class="w-4 h-4 text-amber-500 mr-2.5"></i>
+<span id="settingsDemoModeLabel">Launch Demo Mode</span>
+</span>
+<span id="settingsDemoModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-[#1A1F2E] text-slate-600 dark:text-slate-300">OFF</span>
+</button>
+</div>
+<!-- === DEMO MODE END === -->
 </div>
 </div>
 
@@ -466,6 +479,20 @@ D
 </div>
 </div>
 </header>
+
+<!-- === DEMO MODE START: Showcase Sandbox Indicator Banner === -->
+<div id="demoModeBanner" class="hidden bg-amber-500/15 dark:bg-amber-500/15 border-b border-amber-500/35 px-4 py-2 text-xs">
+  <div class="w-full max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center space-x-2 text-amber-900 dark:text-amber-300 font-semibold">
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500 text-gray-950">Demo Mode</span>
+      <span>Showing sample showcase data — live Google Sheet &amp; real numbers are completely isolated.</span>
+    </div>
+    <button type="button" onclick="exitDemoMode()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold text-[11px] shadow-2xs transition cursor-pointer">
+      Exit Demo
+    </button>
+  </div>
+</div>
+<!-- === DEMO MODE END === -->
 
 <!-- MAIN VIEW CONTAINER -->
 <main class="relative flex-1 w-full flex flex-col">
@@ -2879,6 +2906,9 @@ Review or enter month-end closing prices for your holdings as of <b id="monthEnd
 
 <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
 <script src="js/config.js"></script>
+<!-- === DEMO MODE START === -->
+<script src="js/demo.js"></script>
+<!-- === DEMO MODE END === -->
 <script src="js/gatekeeper.js"></script>
 <script src="js/api.js"></script>
 <script src="js/engine.js"></script>
