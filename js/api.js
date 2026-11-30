@@ -452,8 +452,14 @@ const priceObj = { ltp: ltp, lastUpdated: nowStamp };
 savedManualPrices[sym] = priceObj;
 marketPrices[sym] = priceObj;
 
-saveJsonStorage(MANUAL_PRICES_KEY, savedManualPrices);
-recordPriceUpdateTimestamp();
+if (typeof persistLiveStorage === 'function') {
+  persistLiveStorage(MANUAL_PRICES_KEY, savedManualPrices);
+} else {
+  saveJsonStorage(MANUAL_PRICES_KEY, savedManualPrices);
+}
+if (typeof isDemoSandboxActive !== 'function' || !isDemoSandboxActive()) {
+  recordPriceUpdateTimestamp();
+}
 
 const activeSymbols = (typeof getCachedEngineData === 'function' && typeof pruneInactiveLocalPrices === 'function')
   ? pruneInactiveLocalPrices(getCachedEngineData().holdings, false)
