@@ -111,6 +111,12 @@ const rawSyncText = typeof currentSyncState !== 'undefined' ? currentSyncState :
 let mappedSyncText = 'Sheet Synced';
 let dotColor = 'bg-emerald-500 dark:bg-emerald-400';
 
+/* === DEMO MODE START: Ticker Status Override === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+mappedSyncText = 'Demo Sandbox (Offline)';
+dotColor = 'bg-amber-500';
+} else
+/* === DEMO MODE END === */
 if (rawSyncText === 'Syncing') {
 mappedSyncText = 'Sheet Syncing';
 dotColor = 'bg-amber-500 animate-pulse';
@@ -564,6 +570,17 @@ wrap.classList.toggle('hidden', !hidden);
 if (chev) chev.classList.toggle('rotate-180', hidden);
 }
 
+/* === DEMO MODE START: LocalStorage Isolation Helper === */
+function isDemoSandboxActive() {
+  return typeof isDemoMode !== 'undefined' && isDemoMode === true;
+}
+
+function persistLiveStorage(key, value) {
+  if (isDemoSandboxActive()) return;
+  saveJsonStorage(key, value);
+}
+/* === DEMO MODE END === */
+
 function pruneInactiveLocalPrices(activeHoldingsList, syncToCloud = false) {
   const activeSet = new Set(
     (Array.isArray(activeHoldingsList) ? activeHoldingsList : [])
@@ -584,10 +601,10 @@ function pruneInactiveLocalPrices(activeHoldingsList, syncToCloud = false) {
   });
 
   if (removedAny) {
-    localStorage.setItem(MANUAL_PRICES_KEY, JSON.stringify(savedManualPrices));
+    persistLiveStorage(MANUAL_PRICES_KEY, savedManualPrices);
   }
 
-  if (syncToCloud && removedAny && typeof cloudScriptUrl !== 'undefined' && cloudScriptUrl && typeof sendToSheet === 'function') {
+  if (!isDemoSandboxActive() && syncToCloud && removedAny && typeof cloudScriptUrl !== 'undefined' && cloudScriptUrl && typeof sendToSheet === 'function') {
     sendToSheet({
       action: 'pruneInactivePrices',
       activeSymbols: Array.from(activeSet)
@@ -2422,7 +2439,7 @@ function handleZakathObligationSubmit(e) {
         };
         const idx = donations.findIndex(d => String(d.id) === String(existingByFy.id));
         if (idx !== -1) donations[idx] = updatedOb;
-        saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
+        persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
         if (cloudScriptUrl) {
           sendToSheet({ action: 'updateDonation', donation: updatedOb });
         }
@@ -2436,7 +2453,7 @@ function handleZakathObligationSubmit(e) {
           remarks: remVal
         };
         donations.push(newOb);
-        saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
+        persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
         if (cloudScriptUrl) {
           sendToSheet({ action: 'addDonation', donation: newOb });
         }
@@ -2494,7 +2511,7 @@ document.addEventListener('click', (e) => {
       if (idx >= 0) {
         donations.splice(idx, 1);
       }
-      localStorage.setItem(DONATIONS_STORAGE_KEY, JSON.stringify(donations));
+      persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
       bumpTxVersion();
       renderPurificationView(getCachedEngineData());
       if (selectedDashboardMetric === 'currentFy') {
@@ -2509,7 +2526,7 @@ document.addEventListener('click', (e) => {
         );
         if (!res || res.status === 'error') {
           donations = prevDonations;
-          localStorage.setItem(DONATIONS_STORAGE_KEY, JSON.stringify(donations));
+          persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
           bumpTxVersion();
           renderPurificationView(getCachedEngineData());
           refreshIcons();
@@ -2672,7 +2689,7 @@ function handleDonationSubmit(e) {
         remarks
       };
       donations[idx] = updatedDonation;
-      saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
+      persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
       if (cloudScriptUrl) {
         sendToSheet({ action: 'updateDonation', donation: updatedDonation });
       }
@@ -2687,7 +2704,7 @@ function handleDonationSubmit(e) {
       remarks
     };
     donations.push(newDonation);
-    saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
+    persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
     if (cloudScriptUrl) {
       sendToSheet({ action: 'addDonation', donation: newDonation });
     }
@@ -4102,7 +4119,7 @@ const idx = transactions.findIndex(t => String(t.id) === editingId);
 if (idx >= 0) {
 transactions[idx] = updatedTx;
 }
-localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+persistLiveStorage(STORAGE_KEY, transactions);
 sendToSheet({ action: 'updateTransaction', transaction: updatedTx });
 
 updateStockAutocompleteOptions();
@@ -4130,7 +4147,7 @@ debtToAsset: debtToAssetVal
 };
 
 transactions.push(newEntry);
-localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+persistLiveStorage(STORAGE_KEY, transactions);
 sendToSheet({ action: 'addTransaction', transaction: newEntry });
 
 updateStockAutocompleteOptions();
@@ -4228,7 +4245,7 @@ const idx = transactions.findIndex(t => String(t.id) === String(targetTx.id));
 if (idx >= 0) {
 transactions.splice(idx, 1);
 }
-localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+persistLiveStorage(STORAGE_KEY, transactions);
 sendToSheet({ action: 'deleteTransaction', id: targetTx.id });
 
 recalculateAndRender(true);
@@ -4372,8 +4389,8 @@ Object.keys(changedPrices).forEach(sym => {
 if (savedManualPrices[sym]) savedManualPrices[sym].lastUpdated = nowStamp;
 if (marketPrices[sym]) marketPrices[sym].lastUpdated = nowStamp;
 });
-localStorage.setItem(MANUAL_PRICES_KEY, JSON.stringify(savedManualPrices));
-recordPriceUpdateTimestamp();
+persistLiveStorage(MANUAL_PRICES_KEY, savedManualPrices);
+if (!isDemoSandboxActive()) recordPriceUpdateTimestamp();
 
 if (cloudScriptUrl) {
 sendToSheet({
@@ -4425,7 +4442,7 @@ requestPinAuthorization(
 'Enter your 4-digit Master PIN to update portfolio targets',
 () => {
 Object.assign(milestoneGoals, nextGoals);
-localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(milestoneGoals));
+persistLiveStorage(GOALS_STORAGE_KEY, milestoneGoals);
 
 if (cloudScriptUrl) {
 sendToSheet({
@@ -4572,7 +4589,7 @@ stocks: Math.round(stockVal),
 portfolioValue: Math.round(portVal),
 profit: Math.round(profit)
 });
-localStorage.setItem(CHART_HISTORY_KEY, JSON.stringify(chartHistoryRecords));
+persistLiveStorage(CHART_HISTORY_KEY, chartHistoryRecords);
 
 closeMonthEndModal();
 recalculateAndRender(false);
@@ -4649,9 +4666,15 @@ msg.classList.add('text-rose-500');
 return;
 }
 
+if (isDemoSandboxActive()) {
+msg.innerText = 'PIN changes are disabled in Demo Mode.';
+msg.classList.add('text-rose-500');
+return;
+}
+
 const newHash = await sha256Hex(newPin);
 appSettings.pinHash = newHash;
-localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(appSettings));
+persistLiveStorage(SETTINGS_STORAGE_KEY, appSettings);
 
 if (cloudScriptUrl) {
 sendToSheet({ action: 'setPinHash', pinHash: newHash });
@@ -4795,7 +4818,7 @@ computedOffset: computedOffset
 });
 
 cashCalibration = { offsets: newOffsets, records: newRecords };
-localStorage.setItem(CASH_CALIB_KEY, JSON.stringify(cashCalibration));
+persistLiveStorage(CASH_CALIB_KEY, cashCalibration);
 
 if (cloudScriptUrl) {
 sendToSheet({ action: 'saveCalibration', calibration: payload });
@@ -4886,7 +4909,7 @@ stockMasterList[existingIndex].sector = matchedSector;
 stockMasterList.push({ symbol: symbol, name: name, sector: matchedSector });
 }
 
-localStorage.setItem(STOCK_MASTER_KEY, JSON.stringify(stockMasterList));
+persistLiveStorage(STOCK_MASTER_KEY, stockMasterList);
 updateStockAutocompleteOptions();
 bumpTxVersion();
 renderHoldings(getCachedEngineData());
@@ -5403,7 +5426,7 @@ function buildFyStackedBreakdownSeries(computed) {
 function buildDashboardMetricSeries(computed) {
 const snap = computed || getCachedEngineData();
 if (selectedDashboardMetric === 'currentFy') {
-return buildFyBarSeries(snap);
+return buildFyStackedBreakdownSeries(snap);
 }
 
 const basePoints = computeRocFourCurves(snap);
