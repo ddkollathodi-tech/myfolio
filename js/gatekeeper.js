@@ -135,8 +135,16 @@ function renderSheetLinkOverlay(container) {
       </button>
     </div>
 
-    <div class="text-[11px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-[#222836] text-center">
-      New user? <button onclick="bypassToPinCreation()" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Create a new PIN instead</button>
+    <div class="text-[11px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-[#222836] text-center space-y-2">
+      <div>New user? <button onclick="bypassToPinCreation()" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Create a new PIN instead</button></div>
+      <!-- === DEMO MODE START: Lock Screen Demo Launch Button === -->
+      <div>
+        <button type="button" onclick="enterDemoMode()" class="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5 transition">
+          <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+          <span>Try Demo Mode (Sample Portfolio)</span>
+        </button>
+      </div>
+      <!-- === DEMO MODE END === -->
     </div>
   `;
 
@@ -228,16 +236,25 @@ function renderStandardPinLayout(container) {
       </button>
     </div>
 
-    <div class="text-[11.5px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-[#222836] flex items-center justify-center space-x-1.5">
-      <span>Type on keyboard or keypad. Reset:</span>
-      <details class="relative inline-block text-left">
-        <summary class="list-none cursor-pointer inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none" title="Click for instructions">
-          <i data-lucide="info" class="w-3.5 h-3.5"></i>
-        </summary>
-        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-3 bg-slate-900 dark:bg-[#1A1F2E] text-white text-[10.5px] rounded-xl shadow-2xl border border-slate-700 z-50 text-left leading-relaxed">
-          Clear the <code class="font-mono text-emerald-400 bg-black/50 px-1 py-0.5 rounded">pinHash</code> row in your Google Sheet <b>Settings</b> tab to reset your PIN.
-        </div>
-      </details>
+    <div class="text-[11.5px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-[#222836] space-y-2.5">
+      <div class="flex items-center justify-center space-x-1.5">
+        <span>Type on keyboard or keypad. Reset:</span>
+        <details class="relative inline-block text-left">
+          <summary class="list-none cursor-pointer inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 focus:outline-none" title="Click for instructions">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+          </summary>
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-3 bg-slate-900 dark:bg-[#1A1F2E] text-white text-[10.5px] rounded-xl shadow-2xl border border-slate-700 z-50 text-left leading-relaxed">
+            Clear the <code class="font-mono text-emerald-400 bg-black/50 px-1 py-0.5 rounded">pinHash</code> row in your Google Sheet <b>Settings</b> tab to reset your PIN.
+          </div>
+        </details>
+      </div>
+
+      <!-- === DEMO MODE START: Lock Screen Demo Launch Button === -->
+      <button type="button" onclick="enterDemoMode()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5 transition active:scale-95">
+        <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+        <span>Try Demo Mode (No PIN Required)</span>
+      </button>
+      <!-- === DEMO MODE END === -->
     </div>
   `;
 
@@ -371,6 +388,11 @@ async function handlePinVerification() {
 }
 
 function lockApplicationNow() {
+  /* === DEMO MODE START: Restore real snapshot behind lock screen === */
+  if (typeof isDemoMode !== 'undefined' && isDemoMode && typeof completeDemoExitRestore === 'function') {
+    completeDemoExitRestore();
+  }
+  /* === DEMO MODE END === */
   sessionStorage.removeItem('MYFOLIOAI_UNLOCKED');
   enteredPin = '';
   tempPinForSetup = '';
