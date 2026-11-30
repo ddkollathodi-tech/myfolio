@@ -45,12 +45,16 @@ const isCurrentlyLow = appSettings[key] === 'true';
 const newVal = isCurrentlyLow ? 'false' : 'true';
 
 appSettings[key] = newVal;
-saveJsonStorage(SETTINGS_STORAGE_KEY, appSettings);
-
-sendToSheet({
-action: 'saveSettings',
-settings: { [key]: newVal }
-});
+/* === DEMO MODE START: Guard live settings & challan storage writes === */
+const isDemoActive = typeof isDemoMode !== 'undefined' && isDemoMode === true;
+if (!isDemoActive) {
+  saveJsonStorage(SETTINGS_STORAGE_KEY, appSettings);
+  sendToSheet({
+    action: 'saveSettings',
+    settings: { [key]: newVal }
+  });
+}
+/* === DEMO MODE END === */
 
 renderTaxView();
 }
@@ -209,9 +213,13 @@ function recalculateTaxChallansRollup() {
     nextMap[key] = Number((cur + Number(item.amount || 0)).toFixed(2));
   });
 
-  taxPaidChallans = nextMap;
-  saveJsonStorage(TAX_CHALLANS_KEY, taxPaidChallans);
-  saveJsonStorage(TAX_CHALLAN_LOGS_STORAGE_KEY, taxChallanLogs);
+taxPaidChallans = nextMap;
+  /* === DEMO MODE START: Keep demo challans strictly in memory === */
+  if (typeof isDemoMode === 'undefined' || !isDemoMode) {
+    saveJsonStorage(TAX_CHALLANS_KEY, taxPaidChallans);
+    saveJsonStorage(TAX_CHALLAN_LOGS_STORAGE_KEY, taxChallanLogs);
+  }
+  /* === DEMO MODE END === */
 }
 
 function handleTaxChallanSubmit(event) {
@@ -671,8 +679,15 @@ const today = new Date();
 const profitCandidates = [];
 const lossCandidates = [];
 
+const engineHoldingLtpMap = Object.create(null);
+(Array.isArray(data.holdings) ? data.holdings : []).forEach(h => {
+  if (h && h.stock && Number(h.ltp) > 0) {
+    engineHoldingLtpMap[h.stock] = Number(h.ltp);
+  }
+});
+
 openLots.forEach(lot => {
-const livePrice = (marketPrices[lot.stock] ? marketPrices[lot.stock].ltp : null) || (savedManualPrices[lot.stock] ? savedManualPrices[lot.stock].ltp : lot.price);
+const livePrice = engineHoldingLtpMap[lot.stock] || (marketPrices[lot.stock] ? marketPrices[lot.stock].ltp : null) || (savedManualPrices[lot.stock] ? savedManualPrices[lot.stock].ltp : lot.price);
 const lotCost = lot.qty * lot.price;
 const currentVal = lot.qty * livePrice;
 const unrealized = currentVal - lotCost;
