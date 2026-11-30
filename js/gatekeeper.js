@@ -85,7 +85,11 @@ function checkGatekeeperState() {
   if (isSessionUnlocked) {
     if (overlay) overlay.classList.add('hidden');
     if (root) root.style.display = 'flex';
-    checkPendingMonthEndSnapshot();
+    /* === DEMO MODE START: Suppress month-end review modal in Demo Mode === */
+    if (typeof isDemoMode === 'undefined' || !isDemoMode) {
+      checkPendingMonthEndSnapshot();
+    }
+    /* === DEMO MODE END === */
   } else {
     if (root) root.style.display = 'none';
     if (overlay) overlay.classList.remove('hidden');
