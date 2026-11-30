@@ -247,8 +247,8 @@ function enterDemoMode() {
   if (typeof refreshIcons === 'function') refreshIcons();
 }
 
-/* === DEMO MODE START: PIN-Protected Exit === */
-function completeDemoExitRestore() {
+/* === DEMO MODE START: PIN-Protected Exit with Live Sheet Sync === */
+function completeDemoExitRestore(triggerCloudSync = true) {
   isDemoMode = false;
 
   if (__realPortfolioSnapshot) {
@@ -272,7 +272,13 @@ function completeDemoExitRestore() {
   updateDemoModeUI();
   if (typeof updateStockAutocompleteOptions === 'function') updateStockAutocompleteOptions();
   if (typeof updateSectorAutocompleteOptions === 'function') updateSectorAutocompleteOptions();
-  if (typeof recalculateAndRender === 'function') recalculateAndRender(true);
+
+  if (triggerCloudSync && typeof cloudScriptUrl !== 'undefined' && cloudScriptUrl && typeof fetchFromGoogleSheet === 'function') {
+    fetchFromGoogleSheet();
+  } else {
+    if (typeof recalculateAndRender === 'function') recalculateAndRender(true);
+  }
+
   if (typeof refreshIcons === 'function') refreshIcons();
 }
 
