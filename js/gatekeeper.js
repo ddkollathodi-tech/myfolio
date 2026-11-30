@@ -394,7 +394,7 @@ async function handlePinVerification() {
 function lockApplicationNow() {
   /* === DEMO MODE START: Restore real snapshot behind lock screen === */
   if (typeof isDemoMode !== 'undefined' && isDemoMode && typeof completeDemoExitRestore === 'function') {
-    completeDemoExitRestore();
+    completeDemoExitRestore(false);
   }
   /* === DEMO MODE END === */
   sessionStorage.removeItem('MYFOLIOAI_UNLOCKED');
