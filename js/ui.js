@@ -4960,6 +4960,9 @@ function openPinVerifyModal(title, desc, onSuccessCallback) {
 
 let lastAutoFocusSyncMs = 0;
 document.addEventListener('visibilitychange', () => {
+  /* === DEMO MODE START: Never trigger background sheet sync in Demo Mode === */
+  if (typeof isDemoMode !== 'undefined' && isDemoMode) return;
+  /* === DEMO MODE END === */
   if (document.visibilityState !== 'visible') return;
   if (!cloudScriptUrl || typeof fetchFromGoogleSheet !== 'function') return;
   if (sessionStorage.getItem('MYFOLIOAI_UNLOCKED') !== 'true') return;
