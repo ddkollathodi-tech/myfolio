@@ -266,9 +266,17 @@ url += `&token=${encodeURIComponent(apiToken)}`;
 }
 
 const response = await fetch(url, { signal: controller.signal });
+/* === DEMO MODE START: Discard sync if Demo Mode started mid-request === */
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  return false;
+}
+/* === DEMO MODE END === */
 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
 const data = await response.json();
+if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+  return false;
+}
 
 if (data && data.status === 'error') {
 updateSyncUI('Not synced');
