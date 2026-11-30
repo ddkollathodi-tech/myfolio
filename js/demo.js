@@ -37,11 +37,11 @@ function buildDemoSampleDataset() {
   ];
 
   const sampleTransactions = [
-    // Initial & Recurring Capital Deposits
-    { id: 'DEMO_TX_01', date: `${prevFyStartYear}-04-05`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 850000, remarks: 'Initial Capital Allocation', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_02', date: `${prevFyStartYear}-04-12`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 450000, remarks: 'Family Equity Corpus', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_03', date: `${prevFyStartYear}-05-10`, account: 'Mom', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 300000, remarks: 'Long-Term Savings Pool', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_04', date: `${prevFyStartYear}-06-15`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 250000, remarks: 'Growth Portfolio Seed', debtToAsset: 'NA' },
+    // Initial & Recurring Capital Deposits (Net Invested = ₹7,80,000, under ₹10,00,000)
+    { id: 'DEMO_TX_01', date: `${prevFyStartYear}-04-05`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 340000, remarks: 'Initial Capital Allocation', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_02', date: `${prevFyStartYear}-04-12`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 180000, remarks: 'Family Equity Corpus', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_03', date: `${prevFyStartYear}-05-10`, account: 'Mom', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 110000, remarks: 'Long-Term Savings Pool', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_04', date: `${prevFyStartYear}-06-15`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 150000, remarks: 'Growth Portfolio Seed', debtToAsset: 'NA' },
 
     // Previous FY Buys & Sells (Generates LTCG, STCG, Closed Trades & Purification)
     { id: 'DEMO_TX_05', date: `${prevFyStartYear}-04-18`, account: 'Me', type: 'BUY', stock: 'RELIANCE', qty: 120, price: 2450, amount: 294000, remarks: 'Core Energy Position', debtToAsset: 'NA' },
@@ -202,8 +202,8 @@ function enterDemoMode() {
   if (typeof refreshIcons === 'function') refreshIcons();
 }
 
-function exitDemoMode() {
-  if (!isDemoMode) return;
+/* === DEMO MODE START: PIN-Protected Exit & Sub-10L Sample Corpus === */
+function completeDemoExitRestore() {
   isDemoMode = false;
 
   if (__realPortfolioSnapshot) {
@@ -230,5 +230,30 @@ function exitDemoMode() {
   if (typeof recalculateAndRender === 'function') recalculateAndRender(true);
   if (typeof refreshIcons === 'function') refreshIcons();
 }
+
+function exitDemoMode() {
+  if (!isDemoMode) return;
+
+  const realPinHash = (__realPortfolioSnapshot && __realPortfolioSnapshot.appSettings)
+    ? __realPortfolioSnapshot.appSettings.pinHash
+    : (appSettings && appSettings.pinHash);
+
+  if (realPinHash && typeof requestPinAuthorization === 'function') {
+    const prevSettings = appSettings;
+    appSettings = Object.assign({}, appSettings, { pinHash: realPinHash });
+    requestPinAuthorization(
+      'Exit Demo Mode',
+      'Enter your 4-digit Master PIN to return to your live portfolio',
+      () => {
+        completeDemoExitRestore();
+      }
+    );
+    appSettings = prevSettings;
+    return;
+  }
+
+  completeDemoExitRestore();
+}
+/* === DEMO MODE END === */
 
 /* === DEMO MODE END === */
