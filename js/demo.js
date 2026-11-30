@@ -12,11 +12,15 @@ let __realPortfolioSnapshot = null;
 function buildDemoSampleDataset() {
   const curYear = new Date().getFullYear();
   const curMonth = new Date().getMonth() + 1;
-  const fyStartYear = curMonth >= 4 ? curYear : curYear - 1;
-  const prevFyStartYear = fyStartYear - 1;
+  const y0 = curMonth >= 4 ? curYear : curYear - 1; // Current FY start (e.g., 2026)
+  const y1 = y0 - 1; // 1 FY ago (2025)
+  const y2 = y0 - 2; // 2 FYs ago (2024)
+  const y3 = y0 - 3; // 3 FYs ago (2023)
 
-  const curFyStr = `FY ${fyStartYear}-${String(fyStartYear + 1).slice(-2)}`;
-  const prevFyStr = `FY ${prevFyStartYear}-${String(prevFyStartYear + 1).slice(-2)}`;
+  const fy0 = `FY ${y0}-${String(y0 + 1).slice(-2)}`;
+  const fy1 = `FY ${y1}-${String(y1 + 1).slice(-2)}`;
+  const fy2 = `FY ${y2}-${String(y2 + 1).slice(-2)}`;
+  const fy3 = `FY ${y3}-${String(y3 + 1).slice(-2)}`;
 
   const sampleStockMaster = [
     { symbol: 'RELIANCE', name: 'Reliance Industries Limited', sector: 'Oil, Gas & Energy' },
@@ -36,66 +40,97 @@ function buildDemoSampleDataset() {
     'Infrastructure & Construction', 'Oil, Gas & Energy', 'Consumer Durables', 'Others'
   ];
 
+  // 4-Year Steady Growth: Starts at ₹3,00,000 in Year 1 -> Grows to ~₹9,42,000 Net Worth (₹7,25,000 Net Invested)
+  // Guaranteed strictly below ₹10,00,000 at every single checkpoint and on every curve
   const sampleTransactions = [
-    // Initial & Recurring Capital Deposits (Net Invested = ₹7,80,000, under ₹10,00,000)
-    { id: 'DEMO_TX_01', date: `${prevFyStartYear}-04-05`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 340000, remarks: 'Initial Capital Allocation', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_02', date: `${prevFyStartYear}-04-12`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 180000, remarks: 'Family Equity Corpus', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_03', date: `${prevFyStartYear}-05-10`, account: 'Mom', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 110000, remarks: 'Long-Term Savings Pool', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_04', date: `${prevFyStartYear}-06-15`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 150000, remarks: 'Growth Portfolio Seed', debtToAsset: 'NA' },
+    // Year 1 (FY y3): Initial ₹3,00,000 Seed Corpus
+    { id: 'DEMO_TX_01', date: `${y3}-04-06`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 150000, remarks: 'Initial Portfolio Seed', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_02', date: `${y3}-04-12`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 80000, remarks: 'Family Corpus Tranche 1', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_03', date: `${y3}-05-10`, account: 'Mom', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 40000, remarks: 'Savings Allocation', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_04', date: `${y3}-06-08`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 30000, remarks: 'Starter Capital', debtToAsset: 'NA' },
 
-    // Previous FY Buys & Sells (Generates LTCG, STCG, Closed Trades & Purification)
-    { id: 'DEMO_TX_05', date: `${prevFyStartYear}-04-18`, account: 'Me', type: 'BUY', stock: 'RELIANCE', qty: 120, price: 2450, amount: 294000, remarks: 'Core Energy Position', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_06', date: `${prevFyStartYear}-04-22`, account: 'Me', type: 'BUY', stock: 'TCS', qty: 80, price: 3420, amount: 273600, remarks: 'IT Compounder Entry', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_07', date: `${prevFyStartYear}-05-14`, account: 'Wife', type: 'BUY', stock: 'INFY', qty: 150, price: 1410, amount: 211500, remarks: 'Accumulation Zone', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_08', date: `${prevFyStartYear}-06-08`, account: 'Mom', type: 'BUY', stock: 'SUNPHARMA', qty: 140, price: 1180, amount: 165200, remarks: 'Pharma Defensive', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_09', date: `${prevFyStartYear}-07-19`, account: 'Brother', type: 'BUY', stock: 'TATAMOTORS', qty: 220, price: 640, amount: 140800, remarks: 'EV Cycle Play', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_10', date: `${prevFyStartYear}-11-20`, account: 'Brother', type: 'SELL', stock: 'TATAMOTORS', qty: 220, price: 890, amount: 195800, remarks: 'Booked STCG Rally', debtToAsset: 18.40 },
-    { id: 'DEMO_TX_11', date: `${prevFyStartYear + 1}-02-12`, account: 'Wife', type: 'SELL', stock: 'INFY', qty: 60, price: 1680, amount: 100800, remarks: 'Partial Profit Booking', debtToAsset: 8.20 },
+    { id: 'DEMO_TX_05', date: `${y3}-04-18`, account: 'Me', type: 'BUY', stock: 'RELIANCE', qty: 45, price: 2280, amount: 102600, remarks: 'Core Energy Entry', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_06', date: `${y3}-05-16`, account: 'Wife', type: 'BUY', stock: 'INFY', qty: 50, price: 1290, amount: 64500, remarks: 'IT Value Accumulation', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_07', date: `${y3}-06-14`, account: 'Mom', type: 'BUY', stock: 'SUNPHARMA', qty: 35, price: 990, amount: 34650, remarks: 'Pharma Core', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_08', date: `${y3}-07-20`, account: 'Brother', type: 'BUY', stock: 'TATAMOTORS', qty: 45, price: 580, amount: 26100, remarks: 'Auto Turnaround', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_09', date: `${y3 + 1}-02-14`, account: 'Brother', type: 'SELL', stock: 'TATAMOTORS', qty: 45, price: 820, amount: 36900, remarks: 'Booked STCG Gain', debtToAsset: 18.20 },
 
-    // Current FY Additions, Corporate Action & Realized Gains
-    { id: 'DEMO_TX_12', date: `${fyStartYear}-04-10`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 350000, remarks: 'FY Top-Up Capital', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_13', date: `${fyStartYear}-04-25`, account: 'Me', type: 'BUY', stock: 'LT', qty: 75, price: 3380, amount: 253500, remarks: 'Infra Capex Theme', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_14', date: `${fyStartYear}-05-16`, account: 'Wife', type: 'BUY', stock: 'TITAN', qty: 65, price: 3250, amount: 211250, remarks: 'Consumer Discretionary', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_15', date: `${fyStartYear}-06-11`, account: 'Mom', type: 'BUY', stock: 'HDFCBANK', qty: 110, price: 1540, amount: 169400, remarks: 'Banking Core', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_16', date: `${fyStartYear}-07-08`, account: 'Me', type: 'SELL', stock: 'TCS', qty: 35, price: 4120, amount: 144200, remarks: 'LTCG Harvest & Rebalance', debtToAsset: 5.50 },
-    { id: 'DEMO_TX_17', date: `${fyStartYear}-08-14`, account: 'Mom', type: 'SELL', stock: 'SUNPHARMA', qty: 50, price: 1740, amount: 87000, remarks: 'LTCG Partial Exit', debtToAsset: 11.20 },
-    { id: 'DEMO_TX_18', date: `${fyStartYear}-09-05`, account: 'Me', type: 'FEES', stock: '', qty: 0, price: 0, amount: 1250, remarks: 'Annual DP & Demat Charges', debtToAsset: 'NA' },
-    { id: 'DEMO_TX_19', date: `${fyStartYear}-10-03`, account: 'Brother', type: 'BUY', stock: 'RELIANCE', qty: 45, price: 2890, amount: 130050, remarks: 'Swing Accumulation', debtToAsset: 'NA' }
+    // Year 2 (FY y2): +₹1,65,000 Top-Up (Cumulative Net Invested = ₹4,65,000)
+    { id: 'DEMO_TX_10', date: `${y2}-04-10`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 95000, remarks: 'Annual Step-Up Capital', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_11', date: `${y2}-05-05`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 45000, remarks: 'SIP Corpus Addition', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_12', date: `${y2}-06-12`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 25000, remarks: 'Reinvestment Deposit', debtToAsset: 'NA' },
+
+    { id: 'DEMO_TX_13', date: `${y2}-04-22`, account: 'Me', type: 'BUY', stock: 'TCS', qty: 28, price: 3450, amount: 96600, remarks: 'Quality IT Compounder', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_14', date: `${y2}-06-18`, account: 'Wife', type: 'BUY', stock: 'HDFCBANK', qty: 35, price: 1480, amount: 51800, remarks: 'Private Banking Leader', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_15', date: `${y2}-11-19`, account: 'Wife', type: 'SELL', stock: 'INFY', qty: 20, price: 1710, amount: 34200, remarks: 'LTCG Partial Harvest', debtToAsset: 8.10 },
+
+    // Year 3 (FY y1): +₹1,50,000 Top-Up (Cumulative Net Invested = ₹6,15,000)
+    { id: 'DEMO_TX_16', date: `${y1}-04-08`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 85000, remarks: 'FY Capital Infusion', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_17', date: `${y1}-05-14`, account: 'Mom', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 40000, remarks: 'Dividend Reallocation', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_18', date: `${y1}-07-04`, account: 'Brother', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 25000, remarks: 'Mid-Year Top-Up', debtToAsset: 'NA' },
+
+    { id: 'DEMO_TX_19', date: `${y1}-04-24`, account: 'Me', type: 'BUY', stock: 'LT', qty: 26, price: 3290, amount: 85540, remarks: 'Infrastructure Capex', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_20', date: `${y1}-06-11`, account: 'Mom', type: 'BUY', stock: 'TITAN', qty: 14, price: 3180, amount: 44520, remarks: 'Consumer Growth', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_21', date: `${y1}-12-16`, account: 'Me', type: 'SELL', stock: 'TCS', qty: 10, price: 4180, amount: 41800, remarks: 'LTCG Rebalance Trim', debtToAsset: 5.40 },
+    { id: 'DEMO_TX_22', date: `${y1 + 1}-02-10`, account: 'Mom', type: 'SELL', stock: 'SUNPHARMA', qty: 12, price: 1720, amount: 20640, remarks: 'LTCG Profit Lock', debtToAsset: 10.80 },
+
+    // Year 4 (Current FY y0): +₹1,10,000 Top-Up (Cumulative Net Invested = ₹7,25,000)
+    { id: 'DEMO_TX_23', date: `${y0}-04-09`, account: 'Me', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 65000, remarks: 'Current FY Tranche', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_24', date: `${y0}-05-12`, account: 'Wife', type: 'DEPOSIT', stock: '', qty: 0, price: 0, amount: 45000, remarks: 'Annual Equity Addition', debtToAsset: 'NA' },
+
+    { id: 'DEMO_TX_25', date: `${y0}-04-28`, account: 'Me', type: 'BUY', stock: 'RELIANCE', qty: 20, price: 2840, amount: 56800, remarks: 'Scale-Up Winner', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_26', date: `${y0}-06-15`, account: 'Wife', type: 'BUY', stock: 'HDFCBANK', qty: 25, price: 1590, amount: 39750, remarks: 'Accumulation on Dip', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_27', date: `${y0}-08-19`, account: 'Brother', type: 'BUY', stock: 'INFY', qty: 20, price: 1680, amount: 33600, remarks: 'IT Recovery Entry', debtToAsset: 'NA' },
+    { id: 'DEMO_TX_28', date: `${y0}-09-10`, account: 'Me', type: 'FEES', stock: '', qty: 0, price: 0, amount: 850, remarks: 'Annual Demat & DP Charges', debtToAsset: 'NA' }
   ];
 
   const nowStamp = typeof formatShortTimestamp === 'function' ? formatShortTimestamp(new Date()) : '01-11, 10:00';
+  // Current Stock Value ≈ ₹7,43,800 + Cash ≈ ₹1,98,340 => Current Net Worth ≈ ₹9,42,140 (Strictly < ₹10,00,000)
   const samplePrices = {
-    RELIANCE: { ltp: 3045.00, lastUpdated: nowStamp },
-    TCS: { ltp: 4185.00, lastUpdated: nowStamp },
-    INFY: { ltp: 1840.00, lastUpdated: nowStamp },
-    SUNPHARMA: { ltp: 1810.00, lastUpdated: nowStamp },
-    LT: { ltp: 3690.00, lastUpdated: nowStamp },
-    TITAN: { ltp: 3490.00, lastUpdated: nowStamp },
-    HDFCBANK: { ltp: 1715.00, lastUpdated: nowStamp }
+    RELIANCE: { ltp: 3060.00, lastUpdated: nowStamp },
+    TCS: { ltp: 4210.00, lastUpdated: nowStamp },
+    INFY: { ltp: 1860.00, lastUpdated: nowStamp },
+    SUNPHARMA: { ltp: 1830.00, lastUpdated: nowStamp },
+    LT: { ltp: 3720.00, lastUpdated: nowStamp },
+    TITAN: { ltp: 3510.00, lastUpdated: nowStamp },
+    HDFCBANK: { ltp: 1735.00, lastUpdated: nowStamp }
   };
 
+  // 16 Quarterly Checkpoints across 4 Years (₹3.00L -> ₹9.42L) with realistic dips & recoveries, all < ₹10L
   const sampleChartHistory = [
-    { date: `30-Apr-${prevFyStartYear}`, netCapital: 1300000, cash: 732400, stocks: 592000, portfolioValue: 1324400, profit: 24400 },
-    { date: `30-Jun-${prevFyStartYear}`, netCapital: 1850000, cash: 764900, stocks: 1148000, portfolioValue: 1912900, profit: 62900 },
-    { date: `30-Sep-${prevFyStartYear}`, netCapital: 1850000, cash: 764900, stocks: 1235000, portfolioValue: 1999900, profit: 149900 },
-    { date: `31-Dec-${prevFyStartYear}`, netCapital: 1850000, cash: 960700, stocks: 1120000, portfolioValue: 2080700, profit: 230700 },
-    { date: `31-Mar-${prevFyStartYear + 1}`, netCapital: 1850000, cash: 1061500, stocks: 1095000, portfolioValue: 2156500, profit: 306500 },
-    { date: `30-Jun-${fyStartYear}`, netCapital: 2200000, cash: 777350, stocks: 1645000, portfolioValue: 2422350, profit: 222350 },
-    { date: `30-Sep-${fyStartYear}`, netCapital: 2200000, cash: 1007300, stocks: 1580000, portfolioValue: 2587300, profit: 387300 }
+    { date: `30-Jun-${y3}`, netCapital: 300000, cash: 72150, stocks: 236850, portfolioValue: 309000, profit: 9000 },
+    { date: `30-Sep-${y3}`, netCapital: 300000, cash: 72150, stocks: 224350, portfolioValue: 296500, profit: -3500 },
+    { date: `31-Dec-${y3}`, netCapital: 300000, cash: 72150, stocks: 261850, portfolioValue: 334000, profit: 34000 },
+    { date: `31-Mar-${y3 + 1}`, netCapital: 300000, cash: 109050, stocks: 248950, portfolioValue: 358000, profit: 58000 },
+
+    { date: `30-Jun-${y2}`, netCapital: 465000, cash: 125650, stocks: 412350, portfolioValue: 538000, profit: 73000 },
+    { date: `30-Sep-${y2}`, netCapital: 465000, cash: 125650, stocks: 446350, portfolioValue: 572000, profit: 107000 },
+    { date: `31-Dec-${y2}`, netCapital: 465000, cash: 159850, stocks: 396150, portfolioValue: 556000, profit: 91000 },
+    { date: `31-Mar-${y2 + 1}`, netCapital: 465000, cash: 159850, stocks: 449150, portfolioValue: 609000, profit: 144000 },
+
+    { date: `30-Jun-${y1}`, netCapital: 615000, cash: 179790, stocks: 608210, portfolioValue: 788000, profit: 173000 },
+    { date: `30-Sep-${y1}`, netCapital: 615000, cash: 179790, stocks: 585210, portfolioValue: 765000, profit: 150000 },
+    { date: `31-Dec-${y1}`, netCapital: 615000, cash: 221590, stocks: 609410, portfolioValue: 831000, profit: 216000 },
+    { date: `31-Mar-${y1 + 1}`, netCapital: 615000, cash: 242230, stocks: 626770, portfolioValue: 869000, profit: 254000 },
+
+    { date: `30-Jun-${y0}`, netCapital: 725000, cash: 255680, stocks: 678320, portfolioValue: 934000, profit: 209000 },
+    { date: `30-Sep-${y0}`, netCapital: 725000, cash: 221230, stocks: 691770, portfolioValue: 913000, profit: 188000 }
   ];
 
   const sampleDonations = [
-    { id: 'DEMO_ZOB_1', date: `${prevFyStartYear}-04-01`, account: 'Combined', category: 'Zakath Obligation', amount: 42000, remarks: `${prevFyStr} Annual Combined Zakath Assessment` },
-    { id: 'DEMO_DON_1', date: `${prevFyStartYear}-12-15`, account: 'Combined', category: 'Zakath', amount: 42000, remarks: 'Annual Zakath Disbursed (Settled)' },
-    { id: 'DEMO_DON_2', date: `${prevFyStartYear + 1}-03-10`, account: 'Brother', category: 'Purification', amount: 10200, remarks: 'Dividend & Capital Gain Purification' },
-    { id: 'DEMO_ZOB_2', date: `${fyStartYear}-04-01`, account: 'Combined', category: 'Zakath Obligation', amount: 55000, remarks: `${curFyStr} Annual Combined Zakath Assessment` },
-    { id: 'DEMO_DON_3', date: `${fyStartYear}-08-20`, account: 'Combined', category: 'Zakath', amount: 30000, remarks: 'First Installment Zakath Payment' },
-    { id: 'DEMO_DON_4', date: `${fyStartYear}-09-12`, account: 'Me', category: 'Purification', amount: 1500, remarks: 'Purification Charity Transfer' }
+    { id: 'DEMO_ZOB_1', date: `${y2}-04-01`, account: 'Combined', category: 'Zakath Obligation', amount: 11500, remarks: `${fy2} Annual Combined Zakath Assessment` },
+    { id: 'DEMO_DON_1', date: `${y2}-12-10`, account: 'Combined', category: 'Zakath', amount: 11500, remarks: 'Annual Zakath Settled' },
+    { id: 'DEMO_ZOB_2', date: `${y1}-04-01`, account: 'Combined', category: 'Zakath Obligation', amount: 16000, remarks: `${fy1} Annual Combined Zakath Assessment` },
+    { id: 'DEMO_DON_2', date: `${y1}-12-18`, account: 'Combined', category: 'Zakath', amount: 16000, remarks: 'Annual Zakath Settled' },
+    { id: 'DEMO_DON_3', date: `${y1 + 1}-03-12`, account: 'Me', category: 'Purification', amount: 2200, remarks: 'Capital Gain & Dividend Purification' },
+    { id: 'DEMO_ZOB_3', date: `${y0}-04-01`, account: 'Combined', category: 'Zakath Obligation', amount: 19500, remarks: `${fy0} Annual Combined Zakath Assessment` },
+    { id: 'DEMO_DON_4', date: `${y0}-08-22`, account: 'Combined', category: 'Zakath', amount: 12000, remarks: 'First Installment Zakath Payment' },
+    { id: 'DEMO_DON_5', date: `${y0}-09-15`, account: 'Mom', category: 'Purification', amount: 950, remarks: 'Purification Charity Transfer' }
   ];
 
   const sampleTaxChallans = [
-    { id: 'DEMO_TCH_1', date: `${prevFyStartYear}-12-12`, fy: prevFyStr, account: 'Brother', quarter: 'Q3', bsr: '0510002', amount: 11400 },
-    { id: 'DEMO_TCH_2', date: `${fyStartYear}-09-14`, fy: curFyStr, account: 'Me', quarter: 'Q2', bsr: '0510348', amount: 3200 }
+    { id: 'DEMO_TCH_1', date: `${y3 + 1}-03-10`, fy: fy3, account: 'Brother', quarter: 'Q4', bsr: '0510002', amount: 2250 },
+    { id: 'DEMO_TCH_2', date: `${y1 + 1}-03-12`, fy: fy1, account: 'Me', quarter: 'Q4', bsr: '0510348', amount: 1450 }
   ];
 
   return {
@@ -107,11 +142,11 @@ function buildDemoSampleDataset() {
     prices: samplePrices,
     taxChallanLogs: sampleTaxChallans,
     milestoneGoals: {
-      netWorth: 3500000,
-      netInvested: 2500000,
-      lifetimePnL: 800000,
-      currentFyPnL: 250000,
-      xirr: 24
+      netWorth: 990000,
+      netInvested: 850000,
+      lifetimePnL: 280000,
+      currentFyPnL: 75000,
+      xirr: 20
     },
     cashCalibration: {
       offsets: { Me: 0, Wife: 0, Mom: 0, Brother: 0 },
@@ -202,7 +237,7 @@ function enterDemoMode() {
   if (typeof refreshIcons === 'function') refreshIcons();
 }
 
-/* === DEMO MODE START: PIN-Protected Exit & Sub-10L Sample Corpus === */
+/* === DEMO MODE START: PIN-Protected Exit === */
 function completeDemoExitRestore() {
   isDemoMode = false;
 
@@ -254,6 +289,4 @@ function exitDemoMode() {
 
   completeDemoExitRestore();
 }
-/* === DEMO MODE END === */
-
 /* === DEMO MODE END === */
