@@ -226,6 +226,16 @@ function enterDemoMode() {
   });
   taxPaidChallans = rollup;
 
+  /* === DEMO MODE START: Abort active sync & hide sync/month-end overlays === */
+  isDemoMode = true;
+  if (typeof activeSyncAbortController !== 'undefined' && activeSyncAbortController) {
+    try { activeSyncAbortController.abort(); } catch (e) {}
+    activeSyncAbortController = null;
+  }
+  if (typeof hideCloudSyncOverlay === 'function') hideCloudSyncOverlay();
+  if (typeof closeMonthEndModal === 'function') closeMonthEndModal();
+  /* === DEMO MODE END === */
+
   // Unlock session for showcase without altering real PIN hash
   sessionStorage.setItem('MYFOLIOAI_UNLOCKED', 'true');
   if (typeof checkGatekeeperState === 'function') checkGatekeeperState();
