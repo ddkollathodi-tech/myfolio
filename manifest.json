@@ -1,0 +1,19 @@
+{
+  "name": "MyFolio.AI - Portfolio Tracker Engine",
+  "short_name": "MyFolio.AI",
+  "description": "Personal stock portfolio tracker and performance engine",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A0C10",
+  "theme_color": "#1D4ED8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230B1736'/%3E%3Cpolygon points='72,410 132,235 212,212 152,410' fill='%233B82F6'/%3E%3Cpolygon points='212,410 294,155 374,132 292,410' fill='%2360A5FA'/%3E%3Cpolygon points='352,410 452,75 512,55 432,410' fill='%2393C5FD'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
