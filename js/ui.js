@@ -392,6 +392,13 @@ const themeIcon = document.getElementById('settingsThemeIcon');
 const themeLabel = document.getElementById('settingsThemeLabel');
 const themePill = document.getElementById('settingsThemePill');
 
+/* === PWA APP MODE START: Match OS Title Bar to Active Header Surface === */
+const pwaThemeMeta = document.getElementById('pwaThemeColorMeta');
+if (pwaThemeMeta) {
+pwaThemeMeta.setAttribute('content', isDark ? '#0E121B' : '#FFFFFF');
+}
+/* === PWA APP MODE END === */
+
 if (isDark) {
 root.classList.add('dark');
 localStorage.setItem(THEME_KEY, 'dark');
