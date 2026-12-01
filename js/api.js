@@ -390,12 +390,18 @@ if (freshSnap && typeof pruneInactiveLocalPrices === 'function') {
 
 updateSyncUI('Synced');
 recalculateAndRender(false);
+if (typeof checkPendingMonthEndSnapshot === 'function') {
+  setTimeout(() => checkPendingMonthEndSnapshot(), 0);
+}
 return true;
 } catch (err) {
 console.error('Failed to sync with Google Sheet:', err);
 updateSyncUI('Not synced');
 if (typeof bumpTxVersion === 'function') bumpTxVersion();
 recalculateAndRender(false);
+if (typeof checkPendingMonthEndSnapshot === 'function') {
+  setTimeout(() => checkPendingMonthEndSnapshot(), 0);
+}
 return false;
 } finally {
 clearTimeout(timeoutId);
