@@ -1,7 +1,7 @@
 {
   "name": "MyFolio.AI - Portfolio Tracker Engine",
   "short_name": "MyFolio.AI",
-  "description": "Personal stock portfolio tracker and performance engine",
+  "description": "PWA Standalone App Manifest for MyFolio.AI (Delete this file and the PWA APP MODE block in index.html to remove)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
