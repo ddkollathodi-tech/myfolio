@@ -4463,22 +4463,43 @@ const today = new Date();
 return new Date(today.getFullYear(), today.getMonth(), 0);
 }
 
+function hasChartSnapshotForMonthEnd(targetDateObj, targetDateStr) {
+const targetLower = String(targetDateStr || '').trim().toLowerCase();
+const targetIso = `${targetDateObj.getFullYear()}-${String(targetDateObj.getMonth() + 1).padStart(2, '0')}-${String(targetDateObj.getDate()).padStart(2, '0')}`;
+
+return (Array.isArray(chartHistoryRecords) ? chartHistoryRecords : []).some(r => {
+const raw = String(r && r.date || '').trim();
+if (!raw) return false;
+if (raw.toLowerCase() === targetLower || raw.startsWith(targetIso)) return true;
+
+const parsed = parseLocalDate(raw);
+if (!isNaN(parsed.getTime())) {
+return formatToSheetDateStr(parsed).toLowerCase() === targetLower;
+}
+return false;
+});
+}
+
 function checkPendingMonthEndSnapshot() {
 const isSessionUnlocked = sessionStorage.getItem('MYFOLIOAI_UNLOCKED') === 'true';
 if (!isSessionUnlocked) return;
+if (typeof isDemoMode !== 'undefined' && isDemoMode) return;
 if (!transactions || transactions.length === 0) return;
+
+// Wait for an active initial cloud sync to finish so we don't prompt against stale localStorage
+if (typeof activeSyncAbortController !== 'undefined' && activeSyncAbortController !== null) {
+return;
+}
 
 const lastMonthEnd = getPrecedingMonthEndDate();
 const targetDateStr = formatToSheetDateStr(lastMonthEnd);
 
-const alreadyExists = chartHistoryRecords.some(r => {
-const checkD = String(r.date || '').trim();
-return checkD.toLowerCase() === targetDateStr.toLowerCase();
-});
-
-if (!alreadyExists) {
-openMonthEndReviewModal(lastMonthEnd, targetDateStr);
+if (hasChartSnapshotForMonthEnd(lastMonthEnd, targetDateStr)) {
+closeMonthEndModal();
+return;
 }
+
+openMonthEndReviewModal(lastMonthEnd, targetDateStr);
 }
 
 function openMonthEndReviewModal(cutoffDate, targetDateStr) {
