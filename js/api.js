@@ -205,12 +205,19 @@ const localId = String(item && item.id || '').trim();
 return item && item._pendingSync === true && localId && !serverIds.has(localId);
 });
 
+let anyRetrySucceeded = false;
 offlinePending.forEach(entry => {
 const cleanEntry = { ...entry };
 delete cleanEntry._pendingSync;
 sendToSheet({ action: actionName, [payloadKey]: cleanEntry }).then(ok => {
 if (ok) {
 entry._pendingSync = false;
+anyRetrySucceeded = true;
+if (actionName === 'addTransaction' && typeof persistLiveStorage === 'function') {
+persistLiveStorage(STORAGE_KEY, transactions);
+} else if (actionName === 'addDonation' && typeof persistLiveStorage === 'function') {
+persistLiveStorage(DONATIONS_STORAGE_KEY, donations);
+}
 }
 });
 });
@@ -342,12 +349,12 @@ updateSectorAutocompleteOptions();
 }
 
 if (data && data.goals && typeof data.goals === 'object') {
-milestoneGoals = Object.assign(milestoneGoals, data.goals);
+milestoneGoals = { ...milestoneGoals, ...data.goals };
 saveJsonStorage(GOALS_STORAGE_KEY, milestoneGoals);
 }
 
 if (data && data.settings && typeof data.settings === 'object') {
-appSettings = Object.assign(appSettings, data.settings);
+appSettings = { ...appSettings, ...data.settings };
 saveJsonStorage(SETTINGS_STORAGE_KEY, appSettings);
 
 const cloudBackupTime = data.settings.lastDatabaseBackup;
