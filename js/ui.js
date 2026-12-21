@@ -2324,6 +2324,7 @@ function openZakathObligationModal(editId = null) {
   });
 
   const fySelect = document.getElementById('zakathObligationFy');
+  const srcSelect = document.getElementById('zakathObligationSource');
   const amtInput = document.getElementById('zakathObligationAmount');
   const remInput = document.getElementById('zakathObligationRemarks');
   const editIdInput = document.getElementById('zakathObligationEditingId');
@@ -2341,9 +2342,11 @@ function openZakathObligationModal(editId = null) {
 
   if (targetOb) {
     const obFy = getFinancialYear(targetOb.date);
-    if (titleEl) titleEl.innerText = `Edit Zakath Obligation (${obFy})`;
+    const obSource = String(targetOb.source || 'Others').trim();
+    if (titleEl) titleEl.innerText = `Edit Zakath Obligation (${obFy} • ${obSource})`;
     if (editIdInput) editIdInput.value = targetOb.id || '';
     if (fySelect) fySelect.value = obFy;
+    if (srcSelect) srcSelect.value = obSource;
     if (amtInput) amtInput.value = targetOb.amount || '';
     if (remInput) remInput.value = targetOb.remarks || '';
   } else {
@@ -2424,16 +2427,22 @@ function handleZakathObligationSubmit(e) {
   if (!remVal) { markErr(remEl, 'Notes / calculation basis is required'); hasError = true; }
   if (hasError) return;
 
+  const srcEl = document.getElementById('zakathObligationSource');
+  const chosenSource = srcEl ? String(srcEl.value || 'Stocks').trim() : 'Stocks';
   const roundedAmt = Number(amtVal.toFixed(2));
   const anchorDate = getFyAnchorIsoDate(fyVal);
   const existingById = editIdEl && editIdEl.value
     ? donations.find(d => String(d.id) === String(editIdEl.value).trim())
     : null;
   const existingByFy = existingById || donations.find(d =>
-    getNormalizedEntryCategory(d) === 'Zakath Obligation' && getFinancialYear(d.date) === fyVal
+    getNormalizedEntryCategory(d) === 'Zakath Obligation' &&
+    getFinancialYear(d.date) === fyVal &&
+    String(d.source || 'Others').trim().toLowerCase() === chosenSource.toLowerCase()
   );
 
-  const actionLabel = existingByFy ? `update ${fyVal} Zakath Obligation` : `set ${fyVal} Zakath Obligation`;
+  const actionLabel = existingByFy
+    ? `update ${fyVal} (${chosenSource}) Zakath Obligation`
+    : `set ${fyVal} (${chosenSource}) Zakath Obligation`;
 
   requestPinAuthorization(
     'Authorize Zakath Obligation',
@@ -2445,6 +2454,7 @@ function handleZakathObligationSubmit(e) {
           date: anchorDate,
           account: 'Combined',
           category: 'Zakath Obligation',
+          source: chosenSource,
           amount: roundedAmt,
           remarks: remVal
         };
@@ -2455,7 +2465,6 @@ function handleZakathObligationSubmit(e) {
           sendToSheet({ action: 'updateDonation', donation: updatedOb });
         }
       } else {
-        const chosenSource = document.getElementById('zakathObligationSource')?.value || 'Stocks';
         const newOb = {
           id: `ZOB_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           date: anchorDate,
