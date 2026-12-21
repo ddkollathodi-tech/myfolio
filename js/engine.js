@@ -2,6 +2,12 @@
 // MyFolioAI - Computational Portfolio Engine & 4-Curve Math (js/engine.js)
 // ============================================================================
 
+function computeHoldingDays(buyDateStr, sellDateStr = new Date()) {
+  const buyD = parseLocalDate(buyDateStr);
+  const sellD = sellDateStr instanceof Date ? sellDateStr : parseLocalDate(sellDateStr);
+  if (isNaN(buyD.getTime()) || isNaN(sellD.getTime())) return 0;
+  return Math.max(0, Math.round((sellD.getTime() - buyD.getTime()) / (1000 * 60 * 60 * 24)));
+}
 function computeEngine(txListOverride) {
   const sourceList = Array.isArray(txListOverride) ? txListOverride : transactions;
 
@@ -196,9 +202,7 @@ function computeEngine(txListOverride) {
             fyRealized[fy].gain += gain;
             fyRealized[fy].closedTradeCount += 1;
 
-            const buyD = parseLocalDate(lot.date);
-            const sellD = parseLocalDate(tx.date);
-            const holdingDays = Math.max(0, Math.round((sellD - buyD) / (1000 * 60 * 60 * 24)));
+            const holdingDays = computeHoldingDays(lot.date, tx.date);
             const isLtcg = holdingDays > 365;
 
             taxClosedLots.push({
