@@ -2366,9 +2366,13 @@ function onZakathObligationFyChange() {
   const titleEl = document.getElementById('zakathObligationModalTitle');
   if (!fySelect) return;
 
+  const srcSelect = document.getElementById('zakathObligationSource');
   const chosenFy = fySelect.value || getFinancialYear(todayLocalISO());
+  const chosenSource = (srcSelect && srcSelect.value) ? srcSelect.value : 'Stocks';
   const existingForFy = (Array.isArray(donations) ? donations : []).find(d =>
-    getNormalizedEntryCategory(d) === 'Zakath Obligation' && getFinancialYear(d.date) === chosenFy
+    getNormalizedEntryCategory(d) === 'Zakath Obligation' &&
+    getFinancialYear(d.date) === chosenFy &&
+    String(d.source || 'Others').trim() === chosenSource
   );
 
   if (existingForFy) {
@@ -2451,11 +2455,13 @@ function handleZakathObligationSubmit(e) {
           sendToSheet({ action: 'updateDonation', donation: updatedOb });
         }
       } else {
+        const chosenSource = document.getElementById('zakathObligationSource')?.value || 'Stocks';
         const newOb = {
           id: `ZOB_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           date: anchorDate,
           account: 'Combined',
           category: 'Zakath Obligation',
+          source: chosenSource,
           amount: roundedAmt,
           remarks: remVal
         };
