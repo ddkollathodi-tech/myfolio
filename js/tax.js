@@ -692,8 +692,9 @@ const lotCost = lot.qty * lot.price;
 const currentVal = lot.qty * livePrice;
 const unrealized = currentVal - lotCost;
 
-const buyD = parseLocalDate(lot.date);
-const diffDays = Math.ceil(Math.abs(today - buyD) / (1000 * 60 * 60 * 24));
+const diffDays = typeof computeHoldingDays === 'function'
+  ? computeHoldingDays(lot.date, today)
+  : Math.max(0, Math.round((today.getTime() - parseLocalDate(lot.date).getTime()) / (1000 * 60 * 60 * 24)));
 const isLtcg = diffDays > 365;
 
 if (unrealized > 0 && isLtcg) {
