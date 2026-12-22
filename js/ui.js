@@ -2025,17 +2025,21 @@ function setZakathScopeFilter(scope) {
   renderPurificationView(getCachedEngineData());
   refreshIcons();
 }
-['ALL', ...CALIB_ACCOUNTS].forEach(key => {
-const btn = document.getElementById(`purifAcctBtn-${key}`);
-if (!btn) return;
-if (key === acct) {
-btn.className = 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold';
-} else {
-btn.className = 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
-}
-});
-renderPurificationView(getCachedEngineData());
-refreshIcons();
+
+function setPurificationAccountFilter(acct) {
+  currentPurificationAccountFilter = acct;
+  purificationLotsCurrentPage = 1;
+  ['ALL', ...CALIB_ACCOUNTS].forEach(key => {
+    const btn = document.getElementById(`purifAcctBtn-${key}`);
+    if (!btn) return;
+    if (key === acct) {
+      btn.className = 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold';
+    } else {
+      btn.className = 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
+    }
+  });
+  renderPurificationView(getCachedEngineData());
+  refreshIcons();
 }
 
 function renderPurificationView(data) {
