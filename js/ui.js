@@ -2654,8 +2654,6 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
         ? existingEntry.source
         : (currentZakathScopeFilter === 'PERSONAL' ? 'Shop' : 'Stocks');
     }
-  } else {
-    if (srcGroup) srcGroup.classList.add('hidden');
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
     if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment (Combined)';
     if (submitBtn) {
@@ -2665,6 +2663,7 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
     if (iconWrap) iconWrap.className = 'h-9 w-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center';
     if (catLockedBadge) catLockedBadge.className = 'w-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-lg p-2 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-between select-none';
   } else {
+    if (srcGroup) srcGroup.classList.add('hidden');
     if (acctGroup) acctGroup.classList.remove('hidden');
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
     if (titleEl) titleEl.innerText = existingEntry ? 'Edit Purification Donation' : 'Record Purification Donation';
