@@ -2090,6 +2090,20 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
   const totalZakathPaid = filteredZakathEntries.reduce((sum, d) => sum + Number(d.amount || 0), 0);
   const zakathBalance = totalZakathDue - totalZakathPaid;
 
+  const activeScopeLabel = currentZakathScopeFilter === 'PERSONAL'
+    ? 'Personal'
+    : (currentZakathScopeFilter === 'TOTAL' ? 'Total' : 'Stocks (Combined)');
+
+  document.querySelectorAll('#tabContent-purification .grid.grid-cols-1.sm\\:grid-cols-3.gap-4').forEach((grid, idx) => {
+    if (idx !== 1) return; // Row 2: Zakath KPI cards
+    grid.querySelectorAll('span.rounded').forEach(badge => {
+      const txt = badge.textContent.trim();
+      if (txt === 'Combined' || txt === 'Stocks (Combined)' || txt === 'Personal' || txt === 'Total') {
+        badge.textContent = activeScopeLabel;
+      }
+    });
+  });
+
   const dueEl = document.getElementById('purifTotalDueVal');
   const profitSubEl = document.getElementById('purifTotalProfitSub');
   if (dueEl) {
@@ -2328,7 +2342,12 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
     tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
     tr.innerHTML = `
       <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${esc(obFy)}</td>
-      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">Combined</span></td>
+      const scopeLabel = getZakathScopeBucket(ob) === 'STOCKS_COMBINED' ? 'Stocks (Combined)' : 'Personal';
+const tr = document.createElement('tr');
+tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
+tr.innerHTML = `
+  <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${esc(obFy)}</td>
+  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">${esc(scopeLabel)}</span></td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold text-purple-600 dark:text-purple-400 ${maskClass}">${formatINR(obAmt)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-indigo-600 dark:text-indigo-400 ${maskClass}">${formatINR(paidForFy)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold ${balCls} ${maskClass}">${balLabel}</td>
@@ -2655,7 +2674,7 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
         : (currentZakathScopeFilter === 'PERSONAL' ? 'Shop' : 'Stocks');
     }
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-    if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment (Combined)';
+    if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment';
     if (submitBtn) {
       submitBtn.innerText = existingEntry ? 'Update Zakath' : 'Save Zakath';
       submitBtn.className = 'px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xs';
