@@ -1996,30 +1996,57 @@ renderPurificationView(getCachedEngineData());
 refreshIcons();
 }
 
-let currentZakathScopeFilter = 'STOCKS_COMBINED'; // 'STOCKS_COMBINED' | 'PERSONAL' | 'TOTAL'
+let currentCharitySubTab = 'purification'; // 'purification' | 'zakath'
+let currentZakathSourceFilter = 'Stocks'; // 'Stocks' | 'Shop' | 'Others' | 'TOTAL'
 
-function getZakathScopeBucket(entry) {
-  const raw = String((entry && entry.source) || '').trim().toLowerCase();
-  if (raw === 'stocks' || raw === 'stock') return 'STOCKS_COMBINED';
-  return 'PERSONAL'; // 'Shop', 'Others', or legacy blank defaults to Personal
+function normalizeZakathSource(raw) {
+  const clean = String(raw || '').trim().toLowerCase();
+  if (clean === 'stocks' || clean === 'stock') return 'Stocks';
+  if (clean === 'shop') return 'Shop';
+  return 'Others';
 }
 
-function matchesZakathScope(entry, scope = currentZakathScopeFilter) {
-  if (scope === 'TOTAL') return true;
-  return getZakathScopeBucket(entry) === scope;
+function matchesZakathSource(entry, source = currentZakathSourceFilter) {
+  if (source === 'TOTAL') return true;
+  return normalizeZakathSource(entry && entry.source) === source;
 }
 
-function setZakathScopeFilter(scope) {
-  currentZakathScopeFilter = ['STOCKS_COMBINED', 'PERSONAL', 'TOTAL'].includes(scope)
-    ? scope
-    : 'STOCKS_COMBINED';
+function setCharitySubTab(subTab) {
+  currentCharitySubTab = subTab === 'zakath' ? 'zakath' : 'purification';
 
-  ['STOCKS_COMBINED', 'PERSONAL', 'TOTAL'].forEach(key => {
-    const btn = document.getElementById(`zakathScopeBtn-${key}`);
+  const purifPanel = document.getElementById('charityPanel-purification');
+  const zakathPanel = document.getElementById('charityPanel-zakath');
+  const acctFilter = document.getElementById('purificationAccountFilterGroup');
+  const srcFilter = document.getElementById('zakathSourceFilterGroup');
+
+  if (purifPanel) purifPanel.classList.toggle('hidden', currentCharitySubTab !== 'purification');
+  if (zakathPanel) zakathPanel.classList.toggle('hidden', currentCharitySubTab !== 'zakath');
+  if (acctFilter) acctFilter.classList.toggle('hidden', currentCharitySubTab !== 'purification');
+  if (srcFilter) srcFilter.classList.toggle('hidden', currentCharitySubTab !== 'zakath');
+
+  ['purification', 'zakath'].forEach(k => {
+    const btn = document.getElementById(`charitySubTabBtn-${k}`);
     if (!btn) return;
-    btn.className = key === currentZakathScopeFilter
-      ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-blue-600 text-white shadow-2xs'
-      : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+    btn.className = k === currentCharitySubTab
+      ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-teal-600 text-white shadow-2xs'
+      : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+  });
+
+  renderPurificationView(getCachedEngineData());
+  refreshIcons();
+}
+
+function setZakathSourceFilter(source) {
+  currentZakathSourceFilter = ['Stocks', 'Shop', 'Others', 'TOTAL'].includes(source)
+    ? source
+    : 'Stocks';
+
+  ['Stocks', 'Shop', 'Others', 'TOTAL'].forEach(key => {
+    const btn = document.getElementById(`zakathSourceBtn-${key}`);
+    if (!btn) return;
+    btn.className = key === currentZakathSourceFilter
+      ? 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold'
+      : 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
   });
 
   renderPurificationView(getCachedEngineData());
@@ -2319,11 +2346,12 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
     const obFy = getFinancialYear(ob.date);
     const obId = esc(String(ob.id || ''));
     const obAmt = Number(ob.amount || 0);
+    const rowSource = normalizeZakathSource(ob.source);
     const paidForFy = (Array.isArray(allDonationsList) ? allDonationsList : [])
       .filter(d =>
         getNormalizedEntryCategory(d) === 'Zakath' &&
         getFinancialYear(d.date) === obFy &&
-        matchesZakathScope(d)
+        normalizeZakathSource(d.source) === rowSource
       )
       .reduce((s, d) => s + Number(d.amount || 0), 0);
     const bal = obAmt - paidForFy;
