@@ -1996,9 +1996,35 @@ renderPurificationView(getCachedEngineData());
 refreshIcons();
 }
 
-function setPurificationAccountFilter(acct) {
-currentPurificationAccountFilter = acct;
-purificationLotsCurrentPage = 1;
+let currentZakathScopeFilter = 'STOCKS_COMBINED'; // 'STOCKS_COMBINED' | 'PERSONAL' | 'TOTAL'
+
+function getZakathScopeBucket(entry) {
+  const raw = String((entry && entry.source) || '').trim().toLowerCase();
+  if (raw === 'stocks' || raw === 'stock') return 'STOCKS_COMBINED';
+  return 'PERSONAL'; // 'Shop', 'Others', or legacy blank defaults to Personal
+}
+
+function matchesZakathScope(entry, scope = currentZakathScopeFilter) {
+  if (scope === 'TOTAL') return true;
+  return getZakathScopeBucket(entry) === scope;
+}
+
+function setZakathScopeFilter(scope) {
+  currentZakathScopeFilter = ['STOCKS_COMBINED', 'PERSONAL', 'TOTAL'].includes(scope)
+    ? scope
+    : 'STOCKS_COMBINED';
+
+  ['STOCKS_COMBINED', 'PERSONAL', 'TOTAL'].forEach(key => {
+    const btn = document.getElementById(`zakathScopeBtn-${key}`);
+    if (!btn) return;
+    btn.className = key === currentZakathScopeFilter
+      ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-blue-600 text-white shadow-2xs'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+  });
+
+  renderPurificationView(getCachedEngineData());
+  refreshIcons();
+}
 ['ALL', ...CALIB_ACCOUNTS].forEach(key => {
 const btn = document.getElementById(`purifAcctBtn-${key}`);
 if (!btn) return;
@@ -2033,17 +2059,17 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
     return true;
   });
 
-  // Zakath (Payments & Obligations): ALWAYS Combined across accounts, filtered by FY only
+  // Zakath (Payments & Obligations): filtered by FY and active scope pill (Stocks Combined / Personal / Total)
   const filteredZakathEntries = allDonations.filter(d => {
     if (resolveCat(d) !== 'Zakath') return false;
     if (fyFilter !== 'ALL' && getFinancialYear(d.date) !== fyFilter) return false;
-    return true;
+    return matchesZakathScope(d);
   });
 
   const allZakathObligations = allDonations.filter(d => resolveCat(d) === 'Zakath Obligation');
   const filteredZakathObligations = allZakathObligations.filter(d => {
     if (fyFilter !== 'ALL' && getFinancialYear(d.date) !== fyFilter) return false;
-    return true;
+    return matchesZakathScope(d);
   });
 
   let totalPositiveGain = 0;
@@ -2263,6 +2289,7 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
 
   const rows = (Array.isArray(allObligations) ? allObligations : [])
     .filter(ob => fyFilter === 'ALL' || getFinancialYear(ob.date) === fyFilter)
+    .filter(ob => matchesZakathScope(ob))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
   if (rows.length === 0) {
@@ -2605,12 +2632,22 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
   const catLockedText = document.getElementById('donationCategoryLockedText');
   const topGrid = document.getElementById('donationTopFieldsGrid');
   const acctGroup = document.getElementById('donationAccountFieldGroup');
+  const srcGroup = document.getElementById('donationSourceFieldGroup');
+  const srcSelect = document.getElementById('donationSource');
 
   if (catInput) catInput.value = normalizedCat;
   if (catLockedText) catLockedText.innerText = normalizedCat;
 
   if (normalizedCat === 'Zakath') {
     if (acctGroup) acctGroup.classList.add('hidden');
+    if (srcGroup) srcGroup.classList.remove('hidden');
+    if (srcSelect) {
+      srcSelect.value = existingEntry && existingEntry.source
+        ? existingEntry.source
+        : (currentZakathScopeFilter === 'PERSONAL' ? 'Shop' : 'Stocks');
+    }
+  } else {
+    if (srcGroup) srcGroup.classList.add('hidden');
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
     if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment (Combined)';
     if (submitBtn) {
@@ -2702,11 +2739,15 @@ function handleDonationSubmit(e) {
   if (editingId) {
     const idx = donations.findIndex(d => String(d.id) === editingId);
     if (idx !== -1) {
+      const source = category === 'Zakath'
+        ? String((document.getElementById('donationSource')?.value || 'Stocks')).trim()
+        : '';
       const updatedDonation = {
         ...donations[idx],
         date,
         account,
         category,
+        source,
         amount: roundedAmt,
         remarks
       };
@@ -2717,11 +2758,15 @@ function handleDonationSubmit(e) {
       }
     }
   } else {
+    const source = category === 'Zakath'
+      ? String((document.getElementById('donationSource')?.value || 'Stocks')).trim()
+      : '';
     const newDonation = {
       id: `DON_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       date,
       account,
       category,
+      source,
       amount: roundedAmt,
       remarks
     };
