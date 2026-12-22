@@ -2075,7 +2075,23 @@ title="Toggle Purification Stealth Mask"
 </div>
 </div>
 
-<!-- Row 2: 3 Combined Zakath Summary Cards (FY Filtered Only — Combined Across All Accounts) -->
+<!-- Zakath Scope Filter Pills (Stocks Combined default) -->
+<div id="zakathScopeFilterGroup" class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0A0C10] border border-slate-200/80 dark:border-[#222836] gap-1">
+  <button type="button" id="zakathScopeBtn-STOCKS_COMBINED" onclick="setZakathScopeFilter('STOCKS_COMBINED')"
+    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-blue-600 text-white shadow-2xs">
+    Stocks (Combined)
+  </button>
+  <button type="button" id="zakathScopeBtn-PERSONAL" onclick="setZakathScopeFilter('PERSONAL')"
+    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+    Personal
+  </button>
+  <button type="button" id="zakathScopeBtn-TOTAL" onclick="setZakathScopeFilter('TOTAL')"
+    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+    Total
+  </button>
+</div>
+
+<!-- Row 2: 3 Zakath Summary Cards (FY + Scope Filtered) -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-purple-200/80 dark:border-[#222836] shadow-2xs space-y-1">
 <div class="flex items-center justify-between">
@@ -2356,6 +2372,16 @@ class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border
 <select id="donationAccount" onchange="clearFieldValidationError(this)" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold"></select>
 <p id="err-donationAccount" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Account is required</p>
 </div>
+<div id="donationSourceFieldGroup" class="hidden">
+<label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Zakath Source *</label>
+<select id="donationSource" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold">
+<option value="Stocks">Stocks (Combined)</option>
+<option value="Shop">Shop (Personal)</option>
+<option value="Others">Others (Personal)</option>
+</select>
+</div>
+<div>
+<label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Category (Locked)</label>
 <div>
 <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Category (Locked)</label>
 <div id="donationCategoryLockedBadge" class="w-full bg-slate-200/80 dark:bg-[#0E121B] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-800 dark:text-slate-200 font-bold flex items-center justify-between select-none">
