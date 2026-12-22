@@ -2338,16 +2338,12 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
       balLabel = `+${formatINR(Math.abs(bal))} Surplus`;
     }
 
+    const scopeLabel = getZakathScopeBucket(ob) === 'STOCKS_COMBINED' ? 'Stocks (Combined)' : 'Personal';
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
     tr.innerHTML = `
       <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${esc(obFy)}</td>
-      const scopeLabel = getZakathScopeBucket(ob) === 'STOCKS_COMBINED' ? 'Stocks (Combined)' : 'Personal';
-const tr = document.createElement('tr');
-tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
-tr.innerHTML = `
-  <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${esc(obFy)}</td>
-  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">${esc(scopeLabel)}</span></td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">${esc(scopeLabel)}</span></td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold text-purple-600 dark:text-purple-400 ${maskClass}">${formatINR(obAmt)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-indigo-600 dark:text-indigo-400 ${maskClass}">${formatINR(paidForFy)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold ${balCls} ${maskClass}">${balLabel}</td>
