@@ -2005,13 +2005,13 @@ title="Toggle Purification Stealth Mask"
 <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#131722] px-4 py-3 rounded-2xl border border-slate-200/90 dark:border-[#222836] shadow-2xs">
   <div class="flex items-center flex-wrap gap-2.5">
     <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0A0C10] border border-slate-200/80 dark:border-[#222836] gap-1">
-      <button type="button" id="charitySubTabBtn-purification" onclick="setCharitySubTab('purification')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-teal-600 text-white shadow-2xs">
-        Purification
-      </button>
       <button type="button" id="charitySubTabBtn-zakath" onclick="setCharitySubTab('zakath')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-teal-600 text-white shadow-2xs">
         Zakath
+      </button>
+      <button type="button" id="charitySubTabBtn-purification" onclick="setCharitySubTab('purification')"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+        Purification
       </button>
     </div>
 
@@ -2026,15 +2026,15 @@ title="Toggle Purification Stealth Mask"
 
     <div id="purificationAccountFilterGroup" class="inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold"></div>
 
-    <div id="zakathSourceFilterGroup" class="hidden inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold gap-0.5">
+    <div id="zakathSourceFilterGroup" class="inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold gap-0.5">
+      <button type="button" id="zakathSourceBtn-TOTAL" onclick="setZakathSourceFilter('TOTAL')"
+        class="px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold">Total</button>
       <button type="button" id="zakathSourceBtn-Stocks" onclick="setZakathSourceFilter('Stocks')"
-        class="px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold">Stocks</button>
+        class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Stocks</button>
       <button type="button" id="zakathSourceBtn-Shop" onclick="setZakathSourceFilter('Shop')"
         class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Shop</button>
       <button type="button" id="zakathSourceBtn-Others" onclick="setZakathSourceFilter('Others')"
         class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Others</button>
-      <button type="button" id="zakathSourceBtn-TOTAL" onclick="setZakathSourceFilter('TOTAL')"
-        class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Total</button>
     </div>
   </div>
 
@@ -2064,7 +2064,7 @@ title="Toggle Purification Stealth Mask"
 </div>
 
 <!-- SUB-PANEL 1: PURIFICATION -->
-<div id="charityPanel-purification" class="space-y-5">
+<div id="charityPanel-purification" class="space-y-5 hidden">
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
     <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-amber-200/80 dark:border-[#222836] shadow-2xs space-y-1">
       <div class="flex items-center justify-between">
@@ -2170,7 +2170,7 @@ title="Toggle Purification Stealth Mask"
 </div>
 
 <!-- SUB-PANEL 2: ZAKATH -->
-<div id="charityPanel-zakath" class="space-y-5 hidden">
+<div id="charityPanel-zakath" class="space-y-5">
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
     <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-purple-200/80 dark:border-[#222836] shadow-2xs space-y-1">
       <div class="flex items-center justify-between">
