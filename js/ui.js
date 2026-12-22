@@ -2306,7 +2306,11 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
     const obId = esc(String(ob.id || ''));
     const obAmt = Number(ob.amount || 0);
     const paidForFy = (Array.isArray(allDonationsList) ? allDonationsList : [])
-      .filter(d => getNormalizedEntryCategory(d) === 'Zakath' && getFinancialYear(d.date) === obFy)
+      .filter(d =>
+        getNormalizedEntryCategory(d) === 'Zakath' &&
+        getFinancialYear(d.date) === obFy &&
+        matchesZakathScope(d)
+      )
       .reduce((s, d) => s + Number(d.amount || 0), 0);
     const bal = obAmt - paidForFy;
 
