@@ -1985,19 +1985,47 @@ sortedFys.map(fy => `<option value="${esc(fy)}">${esc(fy)}</option>`).join('');
 select.dataset.optionsSig = fySig;
 }
 
-select.value = (prevVal === 'ALL' || fySet.has(prevVal)) ? prevVal : 'ALL';
-currentPurificationFyFilter = select.value;
+if (!hasAutoSelectedRecentObligationFy) {
+    const latestObFy = getLatestZakathObligationFy();
+    if (latestObFy && fySet.has(latestObFy)) {
+      currentPurificationFyFilter = latestObFy;
+      select.value = latestObFy;
+      hasAutoSelectedRecentObligationFy = true;
+      return;
+    }
+    hasAutoSelectedRecentObligationFy = true;
+  }
+
+  select.value = (prevVal === 'ALL' || fySet.has(prevVal)) ? prevVal : 'ALL';
+  currentPurificationFyFilter = select.value;
 }
 
 function setPurificationFyFilter(fy) {
-currentPurificationFyFilter = fy || 'ALL';
-purificationLotsCurrentPage = 1;
-renderPurificationView(getCachedEngineData());
-refreshIcons();
+  hasAutoSelectedRecentObligationFy = true;
+  currentPurificationFyFilter = fy || 'ALL';
+  purificationLotsCurrentPage = 1;
+  renderPurificationView(getCachedEngineData());
+  refreshIcons();
 }
 
-let currentCharitySubTab = 'purification'; // 'purification' | 'zakath'
-let currentZakathSourceFilter = 'Stocks'; // 'Stocks' | 'Shop' | 'Others' | 'TOTAL'
+let currentCharitySubTab = 'zakath'; // 'zakath' | 'purification'
+let currentZakathSourceFilter = 'TOTAL'; // 'TOTAL' | 'Stocks' | 'Shop' | 'Others'
+let hasAutoSelectedRecentObligationFy = false;
+
+function getLatestZakathObligationFy() {
+  const list = Array.isArray(donations) ? donations : [];
+  const obligations = list.filter(d => getNormalizedEntryCategory(d) === 'Zakath Obligation' && d && d.date);
+  if (obligations.length === 0) return null;
+
+  obligations.sort((a, b) => {
+    const ta = parseLocalDate(a.date).getTime();
+    const tb = parseLocalDate(b.date).getTime();
+    if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return tb - ta;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+
+  return getFinancialYear(obligations[0].date);
+}
 
 function normalizeZakathSource(raw) {
   const clean = String(raw || '').trim().toLowerCase();
@@ -2041,7 +2069,7 @@ function setZakathSourceFilter(source) {
     ? source
     : 'Stocks';
 
-  ['Stocks', 'Shop', 'Others', 'TOTAL'].forEach(key => {
+  ['TOTAL', 'Stocks', 'Shop', 'Others'].forEach(key => {
     const btn = document.getElementById(`zakathSourceBtn-${key}`);
     if (!btn) return;
     btn.className = key === currentZakathSourceFilter
@@ -3841,7 +3869,11 @@ if (subTabKey === 'taxPnl') {
 setTaxAccountFilter(currentTaxAccountFilter || 'Me');
 dirtyTabs.taxPnl = false;
 } else if (dirtyTabs[dirtyKey]) {
-renderActiveTabOnly(getCachedEngineData());
+if (subTabKey === 'purification') {
+  setCharitySubTab(currentCharitySubTab || 'zakath');
+} else {
+  renderActiveTabOnly(getCachedEngineData());
+}
 }
 refreshIcons();
 }
