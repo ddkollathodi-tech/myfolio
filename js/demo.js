@@ -282,6 +282,15 @@ function completeDemoExitRestore(triggerCloudSync = true) {
   if (typeof refreshIcons === 'function') refreshIcons();
 }
 
+let __demoExitPrevSettings = null;
+
+function restoreDemoExitPinOverride() {
+  if (__demoExitPrevSettings !== null) {
+    appSettings = __demoExitPrevSettings;
+    __demoExitPrevSettings = null;
+  }
+}
+
 function exitDemoMode() {
   if (!isDemoMode) return;
 
@@ -290,16 +299,26 @@ function exitDemoMode() {
     : (appSettings && appSettings.pinHash);
 
   if (realPinHash && typeof requestPinAuthorization === 'function') {
-    const prevSettings = appSettings;
+    __demoExitPrevSettings = appSettings;
     appSettings = Object.assign({}, appSettings, { pinHash: realPinHash });
+
+    const origClose = typeof closePinVerifyModal === 'function' ? closePinVerifyModal : null;
+    if (origClose && !window.__demoWrappedClosePinVerify) {
+      window.__demoWrappedClosePinVerify = true;
+      window.closePinVerifyModal = function() {
+        origClose();
+        restoreDemoExitPinOverride();
+      };
+    }
+
     requestPinAuthorization(
       'Exit Demo Mode',
       'Enter your 4-digit Master PIN to return to your live portfolio',
       () => {
+        restoreDemoExitPinOverride();
         completeDemoExitRestore();
       }
     );
-    appSettings = prevSettings;
     return;
   }
 
