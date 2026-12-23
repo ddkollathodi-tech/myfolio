@@ -290,8 +290,8 @@ function exitDemoMode() {
     : (appSettings && appSettings.pinHash);
 
   if (realPinHash && typeof requestPinAuthorization === 'function') {
-    const snapshotHash = appSettings.pinHash;
-    appSettings.pinHash = realPinHash;
+    const prevSettings = appSettings;
+    appSettings = Object.assign({}, appSettings, { pinHash: realPinHash });
     requestPinAuthorization(
       'Exit Demo Mode',
       'Enter your 4-digit Master PIN to return to your live portfolio',
@@ -299,15 +299,7 @@ function exitDemoMode() {
         completeDemoExitRestore();
       }
     );
-    const modal = document.getElementById('pinVerifyModal');
-    if (modal) {
-      const cancelBtn = modal.querySelector('button[type="button"]');
-      if (cancelBtn) {
-        cancelBtn.addEventListener('click', () => {
-          if (isDemoMode) appSettings.pinHash = snapshotHash;
-        }, { once: true });
-      }
-    }
+    appSettings = prevSettings;
     return;
   }
 
