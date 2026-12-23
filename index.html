@@ -309,6 +309,10 @@ class="hidden absolute left-0 mt-2 w-64 max-h-[72vh] overflow-y-auto overscroll-
 <i data-lucide="hand-heart" class="w-4 h-4 text-teal-500"></i>
 <span>Zakath &amp; Donations</span>
 </button>
+<button onclick="switchSubTab('ummaZakath')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 flex items-center space-x-2.5 transition font-medium">
+<i data-lucide="wallet-cards" class="w-4 h-4 text-amber-500"></i>
+<span>Umma's Zakath Ledger</span>
+</button>
 </div>
 </div>
 </div>
@@ -490,6 +494,7 @@ D
 <button onclick="mobileGoSubTab('bankLedger')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#131722] border border-slate-200/80 dark:border-[#222836] text-slate-700 dark:text-slate-200">Bank Ledger</button>
 <button onclick="mobileGoSubTab('taxPnl')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#131722] border border-slate-200/80 dark:border-[#222836] text-slate-700 dark:text-slate-200">Tax P&amp;L Cockpit</button>
 <button onclick="mobileGoSubTab('purification')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#131722] border border-slate-200/80 dark:border-[#222836] text-slate-700 dark:text-slate-200">Zakath &amp; Donations</button>
+<button onclick="mobileGoSubTab('ummaZakath')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#131722] border border-slate-200/80 dark:border-[#222836] text-slate-700 dark:text-slate-200">Umma's Zakath Ledger</button>
 </div>
 </div>
 </div>
@@ -2283,6 +2288,85 @@ title="Toggle Purification Stealth Mask"
   </div>
 </div>
 </div>
+     <!-- TAB 8: UMMA'S ZAKATH LEDGER (ISOLATED CUSTODY & TRANSFER TRACKER) -->
+<div id="tabContent-ummaZakath" class="space-y-5 hidden">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Umma's Zakath Ledger</h1>
+        <span class="text-[10.5px] bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 rounded-full font-bold">Isolated Custody Ledger</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">Double-entry transfers across Shop, Cash in Hand, Umma, Me, Faheem &amp; Already Donated — isolated from portfolio P&amp;L.</p>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <button type="button" onclick="openUmmaZakathModal()" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-2xs transition cursor-pointer">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Record Transfer</span>
+      </button>
+      <button
+        type="button"
+        onclick="toggleTabMask('ummaZakath')"
+        class="p-2 rounded-xl bg-white dark:bg-[#131722] hover:bg-slate-100 dark:hover:bg-[#1A1F2E] border border-slate-200 dark:border-[#222836] text-slate-600 dark:text-slate-300 transition shadow-2xs"
+        title="Toggle Umma's Zakath Privacy Mask"
+      >
+        <i data-lucide="eye-off" id="maskToggleIcon-ummaZakath" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Pool Summary -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-amber-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">Total Pool (Incl. Donated)</div>
+      <div id="ummaTotalPoolVal" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">₹0.00</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">Cumulative Zakath custody total</div>
+    </div>
+    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-emerald-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">Already Donated</div>
+      <div id="ummaDonatedVal" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">₹0.00</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">Paid out to beneficiaries</div>
+    </div>
+    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-blue-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">Remaining Balance</div>
+      <div id="ummaRemainingVal" class="text-2xl font-extrabold text-blue-700 dark:text-blue-400 tabular-nums">₹0.00</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">Active across 5 custody buckets</div>
+    </div>
+  </div>
+
+  <!-- 5 Active Custody Buckets -->
+  <div id="ummaBucketsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+
+  <!-- Double-Entry Transfer Log + Snapshot Columns -->
+  <div class="bg-white dark:bg-[#131722] rounded-2xl border border-slate-200/90 dark:border-[#222836] p-4 shadow-2xs space-y-3">
+    <div class="flex items-center justify-between">
+      <h4 class="text-sm font-bold text-slate-900 dark:text-white">Transfer Log &amp; Running Custody Snapshots</h4>
+      <span id="ummaZakathCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">0 Entries</span>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#222836] max-h-[460px] custom-scroll">
+      <table class="w-full text-left text-[12px] text-slate-700 dark:text-slate-300">
+        <thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
+          <tr>
+            <th class="py-2.5 px-3">Date</th>
+            <th class="py-2.5 px-3">From</th>
+            <th class="py-2.5 px-3">To</th>
+            <th class="py-2.5 px-3 text-right">Amount (₹)</th>
+            <th class="py-2.5 px-3 text-right">In Shop</th>
+            <th class="py-2.5 px-3 text-right">Cash in Hand</th>
+            <th class="py-2.5 px-3 text-right">Donated</th>
+            <th class="py-2.5 px-3 text-right">Umma</th>
+            <th class="py-2.5 px-3 text-right">Me</th>
+            <th class="py-2.5 px-3 text-right">Faheem</th>
+            <th class="py-2.5 px-3 text-right">Total Pool</th>
+            <th class="py-2.5 px-3">Remarks</th>
+            <th class="py-2.5 px-3 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ummaZakathTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 </div>
 
 </main>
@@ -2487,6 +2571,92 @@ class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border
 </div>
 </form>
 </div>
+</div>
+
+     <!-- MODAL: UMMA'S ZAKATH TRANSFER ENTRY / EDIT -->
+<div id="ummaZakathModal" class="app-modal fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+  <div class="bg-white dark:bg-[#131722] border border-slate-200 dark:border-[#222836] rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#222836] pb-3">
+      <div class="flex items-center space-x-2.5">
+        <div class="h-9 w-9 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="ummaZakathModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Record Umma's Zakath Transfer</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Saved to Umma_Zakath tab (isolated from portfolio)</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeUmmaZakathModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+      <button type="button" onclick="applyUmmaPreset('add')" class="py-1.5 px-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Add to Pool</button>
+      <button type="button" onclick="applyUmmaPreset('move')" class="py-1.5 px-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Move Custody</button>
+      <button type="button" onclick="applyUmmaPreset('payout')" class="py-1.5 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Record Payout</button>
+    </div>
+
+    <form id="ummaZakathForm" novalidate onsubmit="handleUmmaZakathSubmit(event)" class="space-y-3.5 text-xs">
+      <input type="hidden" id="ummaZakathEditingId" value="">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Date *</label>
+          <input type="date" id="ummaZakathDate" oninput="clearFieldValidationError(this)" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white">
+          <p id="err-ummaZakathDate" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Date is required</p>
+        </div>
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Amount (₹) *</label>
+          <input type="number" step="0.01" min="0.01" id="ummaZakathAmount" oninput="clearFieldValidationError(this); updateUmmaPoolHint();" placeholder="e.g. 10000" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-bold tabular-nums">
+          <p id="err-ummaZakathAmount" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Enter a valid amount greater than ₹0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">From *</label>
+          <select id="ummaZakathFrom" onchange="clearFieldValidationError(this); updateUmmaPoolHint();" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold">
+            <option value="New Assessment">New Assessment</option>
+            <option value="In Shop">In Shop</option>
+            <option value="Cash in Hand">Cash in Hand</option>
+            <option value="With Umma">With Umma</option>
+            <option value="With Me">With Me</option>
+            <option value="With Faheem">With Faheem</option>
+          </select>
+          <p id="err-ummaZakathFrom" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Select a valid From bucket</p>
+        </div>
+        <div>
+          <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">To *</label>
+          <select id="ummaZakathTo" onchange="clearFieldValidationError(this); updateUmmaPoolHint();" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold">
+            <option value="In Shop">In Shop</option>
+            <option value="Cash in Hand">Cash in Hand</option>
+            <option value="With Umma">With Umma</option>
+            <option value="With Me">With Me</option>
+            <option value="With Faheem">With Faheem</option>
+            <option value="Already Donated">Already Donated</option>
+          </select>
+          <p id="err-ummaZakathTo" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">From and To must be different</p>
+        </div>
+      </div>
+
+      <div id="ummaPoolHint" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#0A0C10]/60 border border-slate-200/80 dark:border-[#222836] rounded-xl px-3 py-2">
+        Total Pool unchanged (custody transfer)
+      </div>
+
+      <div>
+        <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Remarks *</label>
+        <input type="text" id="ummaZakathRemarks" oninput="clearFieldValidationError(this)" placeholder="e.g. Shop Zakath cash handed to Faheem" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white">
+        <p id="err-ummaZakathRemarks" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Remarks are required</p>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-200 dark:border-[#222836]">
+        <button type="button" onclick="closeUmmaZakathModal()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-[#1A1F2E] hover:bg-slate-200 dark:hover:bg-[#232A3B] text-slate-700 dark:text-slate-300 font-medium">Cancel</button>
+        <button type="submit" id="ummaZakathSubmitBtn" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-2xs">Save Entry</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- MODAL: RECORD / EDIT TAX PAID CHALLAN -->
