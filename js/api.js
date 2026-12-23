@@ -346,8 +346,15 @@ saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
 }
 
 if (data && Array.isArray(data.chartHistory)) {
-chartHistoryRecords = data.chartHistory;
-saveJsonStorage(CHART_HISTORY_KEY, chartHistoryRecords);
+  const pendingSnaps = (Array.isArray(chartHistoryRecords) ? chartHistoryRecords : [])
+    .filter(r => r && r._pendingSync === true && r.date);
+  const serverDates = new Set(data.chartHistory.map(r => String(r && r.date || '').trim()));
+  const mergedHistory = [
+    ...data.chartHistory,
+    ...pendingSnaps.filter(r => !serverDates.has(String(r.date).trim()))
+  ];
+  chartHistoryRecords = mergedHistory;
+  saveJsonStorage(CHART_HISTORY_KEY, chartHistoryRecords);
 }
 
 if (data && data.customPrices && typeof data.customPrices === 'object') {
