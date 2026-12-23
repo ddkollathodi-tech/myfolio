@@ -192,30 +192,72 @@ hideCloudSyncOverlay();
 refreshIcons();
 }
 
-function mergeRecordsById(incomingList, localList, actionName, payloadKey) {
-const incoming = Array.isArray(incomingList) ? incomingList : [];
-const serverIds = new Set(
-incoming.map(item => String(item && item.id || '').trim()).filter(Boolean)
-);
-
-// Only re-push local records that explicitly failed offline sync (_pendingSync === true).
-// Any previously synced record missing from Google Sheets was deleted in the Sheet and must stay deleted.
-const offlinePending = (Array.isArray(localList) ? localList : []).filter(item => {
-const localId = String(item && item.id || '').trim();
-return item && item._pendingSync === true && localId && !serverIds.has(localId);
-});
-
-offlinePending.forEach(entry => {
-const cleanEntry = { ...entry };
-delete cleanEntry._pendingSync;
-sendToSheet({ action: actionName, [payloadKey]: cleanEntry }).then(ok => {
-if (ok) {
-entry._pendingSync = false;
+function loadSyncOutbox() {
+  const raw = typeof loadJsonStorage === 'function' ? loadJsonStorage(SYNC_OUTBOX_STORAGE_KEY, []) : [];
+  return Array.isArray(raw) ? raw : [];
 }
-});
-});
 
-return [...incoming, ...offlinePending];
+function saveSyncOutbox(queue) {
+  if (typeof isDemoSandboxActive === 'function' && isDemoSandboxActive()) return;
+  if (typeof saveJsonStorage === 'function') {
+    saveJsonStorage(SYNC_OUTBOX_STORAGE_KEY, Array.isArray(queue) ? queue : []);
+  }
+}
+
+function enqueueSyncOperation(op) {
+  if (typeof isDemoSandboxActive === 'function' && isDemoSandboxActive()) return;
+  if (!op || !op.action) return;
+  const queue = loadSyncOutbox();
+  const dedupeKey = `${op.action}::${op.entityId || ''}`;
+  const filtered = queue.filter(item => `${item.action}::${item.entityId || ''}` !== dedupeKey);
+  filtered.push({
+    opId: op.opId || `OP_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    action: op.action,
+    entityId: op.entityId || '',
+    payload: op.payload || {},
+    createdAt: Date.now()
+  });
+  saveSyncOutbox(filtered);
+}
+
+async function flushSyncOutbox() {
+  if (typeof isDemoSandboxActive === 'function' && isDemoSandboxActive()) return;
+  if (!cloudScriptUrl) return;
+  const queue = loadSyncOutbox();
+  if (queue.length === 0) return;
+
+  const remaining = [];
+  for (let i = 0; i < queue.length; i++) {
+    const op = queue[i];
+    const res = await sendToSheet(Object.assign({ action: op.action }, op.payload), true);
+    const ok = Boolean(res && res.status !== 'error');
+    if (!ok) {
+      remaining.push(op);
+    }
+  }
+  saveSyncOutbox(remaining);
+}
+
+function mergeRecordsById(incomingList, localList, actionName, payloadKey) {
+  const incoming = Array.isArray(incomingList) ? incomingList : [];
+  const serverIds = new Set(
+    incoming.map(item => String(item && item.id || '').trim()).filter(Boolean)
+  );
+
+  const pendingDeleteIds = new Set(
+    loadSyncOutbox()
+      .filter(op => (op.action === 'deleteTransaction' || op.action === 'deleteDonation') && op.entityId)
+      .map(op => String(op.entityId).trim())
+  );
+
+  const filteredIncoming = incoming.filter(item => !pendingDeleteIds.has(String(item && item.id || '').trim()));
+
+  const offlinePending = (Array.isArray(localList) ? localList : []).filter(item => {
+    const localId = String(item && item.id || '').trim();
+    return item && item._pendingSync === true && localId && !serverIds.has(localId);
+  });
+
+  return [...filteredIncoming, ...offlinePending];
 }
 
 function mergeLedgerById(incomingLedger) {
@@ -268,36 +310,34 @@ url += `&token=${encodeURIComponent(apiToken)}`;
 }
 
 const response = await fetch(url, { signal: controller.signal });
-/* === DEMO MODE START: Discard sync if Demo Mode started mid-request === */
-if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+if (activeSyncAbortController !== controller || (typeof isDemoMode !== 'undefined' && isDemoMode)) {
   return false;
 }
-/* === DEMO MODE END === */
 if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
 const data = await response.json();
-if (typeof isDemoMode !== 'undefined' && isDemoMode) {
+if (activeSyncAbortController !== controller || (typeof isDemoMode !== 'undefined' && isDemoMode)) {
   return false;
 }
 
-if (data && data.status === 'error') {
-updateSyncUI('Not synced');
-if (String(data.message || '').includes('Unauthorized')) {
-alert('Authentication Failed: The API Secret Token does not match your Google Apps Script configuration.');
-}
-return false;
-}
-
-let incomingLedger = [];
-if (data && Array.isArray(data.ledger)) {
-incomingLedger = data.ledger;
-} else if (Array.isArray(data)) {
-incomingLedger = data;
+if (!data || typeof data !== 'object' || data.status === 'error') {
+  if (activeSyncAbortController === controller) {
+    updateSyncUI('Not synced');
+    if (data && String(data.message || '').includes('Unauthorized')) {
+      alert('Authentication Failed: The API Secret Token does not match your Google Apps Script configuration.');
+    }
+  }
+  return false;
 }
 
-if (incomingLedger.length > 0 || transactions.length === 0) {
-transactions = mergeLedgerById(incomingLedger);
-saveJsonStorage(STORAGE_KEY, transactions);
+await flushSyncOutbox();
+
+const hasValidLedger = Array.isArray(data.ledger) || Array.isArray(data);
+const incomingLedger = Array.isArray(data.ledger) ? data.ledger : (Array.isArray(data) ? data : []);
+
+if (hasValidLedger) {
+  transactions = mergeLedgerById(incomingLedger);
+  saveJsonStorage(STORAGE_KEY, transactions);
 }
 
 if (data && Array.isArray(data.donations)) {
@@ -397,14 +437,18 @@ if (typeof checkPendingMonthEndSnapshot === 'function') {
 }
 return true;
 } catch (err) {
-console.error('Failed to sync with Google Sheet:', err);
-updateSyncUI('Not synced');
-if (typeof bumpTxVersion === 'function') bumpTxVersion();
-recalculateAndRender(false);
-if (typeof checkPendingMonthEndSnapshot === 'function') {
-  setTimeout(() => checkPendingMonthEndSnapshot(), 0);
-}
-return false;
+  const isStaleOrDemo = activeSyncAbortController !== controller || (typeof isDemoMode !== 'undefined' && isDemoMode);
+  if (isStaleOrDemo) {
+    return false;
+  }
+  console.error('Failed to sync with Google Sheet:', err);
+  updateSyncUI('Not synced');
+  if (typeof bumpTxVersion === 'function') bumpTxVersion();
+  recalculateAndRender(false);
+  if (typeof checkPendingMonthEndSnapshot === 'function') {
+    setTimeout(() => checkPendingMonthEndSnapshot(), 0);
+  }
+  return false;
 } finally {
 clearTimeout(timeoutId);
 if (activeSyncAbortController === controller) {
