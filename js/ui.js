@@ -4774,7 +4774,6 @@ portfolioVal: Math.round(portVal),
 profit: Math.round(profit)
 };
 
-if (cloudScriptUrl) {
 const snapRecord = {
   date: dateStr,
   netCapital: Math.round(netCap),
