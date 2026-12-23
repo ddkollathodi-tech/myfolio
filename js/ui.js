@@ -340,6 +340,7 @@ const data = getCachedEngineData();
 if (tabKey === 'dashboard') {
 syncDashboardKpiMasks();
 applyAllKpiMasks();
+renderDashboardPaceSlot(data);
 renderDashboardTrendChart(data);
 } else if (tabKey === 'chart') {
 if (multiChartInstance) multiChartInstance.update('none');
@@ -5533,6 +5534,83 @@ slot.classList.add('hide-left-divider');
 }
 });
 
+function computeDashboardPaceMetrics(computed) {
+  const snap = computed || getCachedEngineData();
+  const txList = Array.isArray(snap.sortedTx) ? snap.sortedTx : [];
+  const startTx = txList.find(t => t && t.date && (t.type === 'DEPOSIT' || t.type === 'BUY')) || txList[0];
+
+  let elapsedMonths = 1;
+  if (startTx && startTx.date) {
+    const startMs = parseLocalDate(startTx.date).getTime();
+    if (!isNaN(startMs)) {
+      const diffDays = Math.max(0, (Date.now() - startMs) / (1000 * 60 * 60 * 24));
+      elapsedMonths = Math.max(1, diffDays / 30.4375);
+    }
+  }
+
+  const fyMap = snap.fyRealized || {};
+  const totalRealizedPnL = Object.keys(fyMap).reduce((sum, fy) => sum + Number((fyMap[fy] && fyMap[fy].gain) || 0), 0);
+  const totalPnL = Number(snap.lifetimePnL || 0);
+  const netInvested = Number(snap.netInvested || 0);
+
+  return {
+    elapsedMonths,
+    monthsRounded: Math.max(1, Math.round(elapsedMonths)),
+    avgMonthlyInvestment: netInvested > 0 ? netInvested / elapsedMonths : null,
+    avgMonthlyRealisedReturn: totalRealizedPnL / elapsedMonths,
+    avgMonthlyTotalReturn: totalPnL / elapsedMonths
+  };
+}
+
+function renderDashboardPaceSlot(computed) {
+  const slot = document.getElementById('dashboardPaceSlot');
+  const invBox = document.getElementById('dashboardPaceInvested');
+  const retBox = document.getElementById('dashboardPaceReturn');
+  if (!slot || !invBox || !retBox) return;
+
+  const isMasked = !!(tabMaskStates && tabMaskStates.dashboard);
+  const maskCls = isMasked ? 'privacy-blurred' : '';
+  const pace = computeDashboardPaceMetrics(computed || getCachedEngineData());
+
+  slot.classList.add('hidden');
+  slot.classList.remove('flex');
+  invBox.classList.add('hidden');
+  invBox.classList.remove('flex');
+  retBox.classList.add('hidden');
+  retBox.classList.remove('flex');
+
+  if (selectedDashboardMetric === 'netInvested') {
+    const valEl = document.getElementById('dashPaceInvestedVal');
+    const moEl = document.getElementById('dashPaceInvestedMonths');
+    if (valEl) {
+      valEl.innerText = pace.avgMonthlyInvestment !== null ? formatINR(pace.avgMonthlyInvestment, 0) : '—';
+      valEl.className = `font-extrabold text-rose-600 dark:text-rose-400 tabular-nums ${maskCls}`;
+    }
+    if (moEl) moEl.innerText = `(${pace.monthsRounded} mo)`;
+    invBox.classList.remove('hidden');
+    invBox.classList.add('flex');
+    slot.classList.remove('hidden');
+    slot.classList.add('flex');
+  } else if (selectedDashboardMetric === 'lifetimePnL') {
+    const rEl = document.getElementById('dashPaceRealisedVal');
+    const tEl = document.getElementById('dashPaceTotalVal');
+    const rVal = pace.avgMonthlyRealisedReturn;
+    const tVal = pace.avgMonthlyTotalReturn;
+    if (rEl) {
+      rEl.innerText = `${rVal >= 0 ? '+' : ''}${formatINR(rVal, 0)}`;
+      rEl.className = `font-extrabold tabular-nums ${maskCls} ${rVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+    }
+    if (tEl) {
+      tEl.innerText = `${tVal >= 0 ? '+' : ''}${formatINR(tVal, 0)}`;
+      tEl.className = `font-extrabold tabular-nums ${maskCls} ${tVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+    }
+    retBox.classList.remove('hidden');
+    retBox.classList.add('flex');
+    slot.classList.remove('hidden');
+    slot.classList.add('flex');
+  }
+}
+
 const meta = DASHBOARD_METRIC_META[metricKey];
 const titleEl = document.getElementById('dashboardTrendTitle');
 const subEl = document.getElementById('dashboardTrendSubtitle');
@@ -5542,8 +5620,10 @@ if (titleEl) titleEl.innerText = meta.title;
 if (subEl) subEl.innerText = meta.subtitle;
 if (iconEl) iconEl.setAttribute('data-lucide', meta.icon);
 
+const snap = getCachedEngineData();
+renderDashboardPaceSlot(snap);
 refreshIcons();
-renderDashboardTrendChart(getCachedEngineData());
+renderDashboardTrendChart(snap);
 }
 
 function setDashboardChartRange(range) {
