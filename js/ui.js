@@ -5378,10 +5378,10 @@ function getFyTooltipBreakdownByLabel(fyLabel) {
     if (!d || !d.date) return;
     if (getFinancialYear(d.date) !== fyLabel) return;
     const amt = Number(d.amount || 0);
-    const cat = String(d.category || '').trim().toLowerCase();
-    if (cat === 'zakath' || cat === 'zakat') {
+    const cat = getNormalizedEntryCategory(d);
+    if (cat === 'Zakath' && normalizeZakathSource(d.source) === 'Stocks') {
       zakathPaid += amt;
-    } else {
+    } else if (cat === 'Purification') {
       purifPaid += amt;
     }
   });
@@ -5607,9 +5607,10 @@ function buildFyStackedBreakdownSeries(computed) {
     const fy = getFinancialYear(d.date);
     fySet.add(fy);
     const amt = Number(d.amount || 0);
-    if (getNormalizedEntryCategory(d) === 'Zakath') {
+    const cat = getNormalizedEntryCategory(d);
+    if (cat === 'Zakath' && normalizeZakathSource(d.source) === 'Stocks') {
       zakathByFy[fy] = (zakathByFy[fy] || 0) + amt;
-    } else {
+    } else if (cat === 'Purification') {
       purifByFy[fy] = (purifByFy[fy] || 0) + amt;
     }
   });
