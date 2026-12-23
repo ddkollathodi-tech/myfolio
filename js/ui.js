@@ -25,7 +25,8 @@ fyBreakdown: true,
 ledger: true,
 bankLedger: true,
 taxPnl: true,
-purification: true
+purification: true,
+ummaZakath: true
 };
 
 let cachedPriceUpdateStr = localStorage.getItem(LAST_PRICE_UPDATE_KEY) || 'Not refreshed yet';
@@ -360,6 +361,8 @@ renderBankLedger(data.bankEntries);
 renderTaxView();
 } else if (tabKey === 'purification') {
 renderPurificationView(data);
+} else if (tabKey === 'ummaZakath') {
+renderUmmaZakathView();
 }
 refreshIcons();
 }
@@ -2874,6 +2877,413 @@ function handleDonationSubmit(e) {
   refreshIcons();
 }
 
+/* ---------------- UMMA'S ZAKATH LEDGER (ISOLATED CUSTODY TRACKER) ---------------- */
+const UMMA_BUCKET_DEFS = [
+  { key: 'inShop', label: 'In Shop', sheetLabel: 'In Shop' },
+  { key: 'cashInHand', label: 'Cash in Hand', sheetLabel: 'Cash in Hand' },
+  { key: 'withUmma', label: 'With Umma', sheetLabel: 'With Umma' },
+  { key: 'withMe', label: 'With Me', sheetLabel: 'With Me' },
+  { key: 'withFaheem', label: 'With Faheem', sheetLabel: 'With Faheem' }
+];
+
+const UMMA_SHEET_TO_KEY = {
+  'in shop': 'inShop',
+  'cash in hand': 'cashInHand',
+  'already donated': 'alreadyDonated',
+  'with umma': 'withUmma',
+  'with me': 'withMe',
+  'with faheem': 'withFaheem'
+};
+
+function computeUmmaZakathLedger(entries) {
+  const list = (Array.isArray(entries) ? entries : []).map((e, idx) => ({
+    id: String((e && e.id) || `UZ_${idx}`),
+    recordedAt: String((e && e.recordedAt) || ''),
+    date: String((e && e.date) || ''),
+    from: String((e && e.from) || 'New Assessment').trim(),
+    to: String((e && e.to) || 'In Shop').trim(),
+    amount: Math.abs(Number((e && e.amount) || 0)),
+    remarks: String((e && e.remarks) || '').trim(),
+    _pendingSync: Boolean(e && e._pendingSync)
+  }));
+
+  list.sort((a, b) => {
+    if (a.date !== b.date) return String(a.date).localeCompare(String(b.date));
+    return String(a.recordedAt).localeCompare(String(b.recordedAt));
+  });
+
+  const balances = {
+    inShop: 0,
+    cashInHand: 0,
+    alreadyDonated: 0,
+    withUmma: 0,
+    withMe: 0,
+    withFaheem: 0
+  };
+
+  const rows = list.map(entry => {
+    const fromKey = UMMA_SHEET_TO_KEY[entry.from.toLowerCase()];
+    const toKey = UMMA_SHEET_TO_KEY[entry.to.toLowerCase()];
+
+    if (fromKey && Object.prototype.hasOwnProperty.call(balances, fromKey)) {
+      balances[fromKey] = Number((balances[fromKey] - entry.amount).toFixed(2));
+    }
+    if (toKey && Object.prototype.hasOwnProperty.call(balances, toKey)) {
+      balances[toKey] = Number((balances[toKey] + entry.amount).toFixed(2));
+    }
+
+    const totalPool = Number((
+      balances.inShop +
+      balances.cashInHand +
+      balances.alreadyDonated +
+      balances.withUmma +
+      balances.withMe +
+      balances.withFaheem
+    ).toFixed(2));
+
+    const snapshot = {
+      inShop: balances.inShop,
+      cashInHand: balances.cashInHand,
+      alreadyDonated: balances.alreadyDonated,
+      withUmma: balances.withUmma,
+      withMe: balances.withMe,
+      withFaheem: balances.withFaheem,
+      totalPool
+    };
+
+    return Object.assign({}, entry, { buckets: snapshot });
+  });
+
+  const remainingBalance = Number((balances.totalPool || (
+    balances.inShop + balances.cashInHand + balances.withUmma + balances.withMe + balances.withFaheem
+  )).toFixed(2));
+
+  const totalPool = Number((remainingBalance + balances.alreadyDonated).toFixed(2));
+
+  return {
+    rows,
+    balances: Object.assign({}, balances, { totalPool, remainingBalance })
+  };
+}
+
+function renderUmmaZakathView() {
+  const maskCls = getMaskClass('ummaZakath');
+  const computed = computeUmmaZakathLedger(ummaZakathEntries);
+  const { rows, balances } = computed;
+
+  const poolEl = document.getElementById('ummaTotalPoolVal');
+  const donEl = document.getElementById('ummaDonatedVal');
+  const remEl = document.getElementById('ummaRemainingVal');
+  const countEl = document.getElementById('ummaZakathCountBadge');
+
+  if (poolEl) {
+    poolEl.innerText = formatINR(balances.totalPool);
+    poolEl.className = `text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums ${maskCls}`;
+  }
+  if (donEl) {
+    donEl.innerText = formatINR(balances.alreadyDonated);
+    donEl.className = `text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums ${maskCls}`;
+  }
+  if (remEl) {
+    remEl.innerText = formatINR(balances.remainingBalance);
+    remEl.className = `text-2xl font-extrabold text-blue-700 dark:text-blue-400 tabular-nums ${maskCls}`;
+  }
+  if (countEl) {
+    countEl.innerText = `${rows.length} ${rows.length === 1 ? 'Entry' : 'Entries'}`;
+  }
+
+  const gridEl = document.getElementById('ummaBucketsGrid');
+  if (gridEl) {
+    gridEl.innerHTML = UMMA_BUCKET_DEFS.map(b => {
+      const val = Number(balances[b.key] || 0);
+      return `
+        <div class="bg-white dark:bg-[#131722] p-3.5 rounded-2xl border border-slate-200/90 dark:border-[#222836] shadow-2xs space-y-1">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">${esc(b.label)}</div>
+          <div class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums ${maskCls}">${formatINR(val, 0)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const tbody = document.getElementById('ummaZakathTableBody');
+  if (!tbody) return;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="13" class="text-center py-6 text-slate-400 dark:text-slate-500 font-medium">No Umma Zakath transfers recorded yet. Click <b>Record Transfer</b> to start.</td></tr>`;
+    return;
+  }
+
+  const newestFirst = [...rows].reverse();
+  tbody.innerHTML = newestFirst.map(r => {
+    const b = r.buckets || {};
+    const rid = esc(r.id);
+    const pendingTag = r._pendingSync ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9.5px] font-bold">Pending</span>` : '';
+    return `
+      <tr class="hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors">
+        <td class="py-2.5 px-3 tabular-nums whitespace-nowrap text-slate-600 dark:text-slate-300">${esc(r.date)}</td>
+        <td class="py-2.5 px-3 font-semibold whitespace-nowrap text-slate-800 dark:text-slate-200">${esc(r.from)}</td>
+        <td class="py-2.5 px-3 font-semibold whitespace-nowrap text-slate-800 dark:text-slate-200">${esc(r.to)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums font-bold text-amber-600 dark:text-amber-400 ${maskCls}">${formatINR(r.amount)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.inShop || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.cashInHand || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.alreadyDonated || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.withUmma || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.withMe || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums ${maskCls}">${formatINR(b.withFaheem || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-right tabular-nums font-bold text-slate-900 dark:text-white ${maskCls}">${formatINR(b.totalPool || 0, 0)}</td>
+        <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300 max-w-[200px] truncate" title="${esc(r.remarks)}">${esc(r.remarks)}${pendingTag}</td>
+        <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1.5">
+          <button type="button" onclick="authorizeUmmaZakathEdit('${rid}')" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[11px] font-bold transition">Edit</button>
+          <button type="button" onclick="authorizeUmmaZakathDelete('${rid}')" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[11px] font-bold transition">Delete</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function clearUmmaModalErrors() {
+  ['ummaZakathDate', 'ummaZakathAmount', 'ummaZakathFrom', 'ummaZakathTo', 'ummaZakathRemarks'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+    const err = document.getElementById(`err-${id}`);
+    if (err) err.classList.add('hidden');
+  });
+}
+
+function markUmmaFieldError(id, msg) {
+  const el = document.getElementById(id);
+  const err = document.getElementById(`err-${id}`);
+  if (el) el.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+  if (err) {
+    if (msg) err.innerText = msg;
+    err.classList.remove('hidden');
+  }
+}
+
+function updateUmmaPoolHint() {
+  const hint = document.getElementById('ummaPoolHint');
+  const fromVal = (document.getElementById('ummaZakathFrom')?.value || '').trim();
+  const toVal = (document.getElementById('ummaZakathTo')?.value || '').trim();
+  const amt = Number(document.getElementById('ummaZakathAmount')?.value || 0);
+  if (!hint) return;
+
+  if (fromVal === 'New Assessment' && toVal !== 'Already Donated') {
+    hint.innerText = amt > 0 ? `Total Pool increases by +${formatINR(amt)} (added to ${toVal})` : 'Total Pool increases (new Zakath assessment)';
+  } else if (toVal === 'Already Donated') {
+    hint.innerText = 'Total Pool unchanged — moves custody to Already Donated';
+  } else {
+    hint.innerText = 'Total Pool unchanged (internal custody transfer)';
+  }
+}
+
+function applyUmmaPreset(mode) {
+  const fromEl = document.getElementById('ummaZakathFrom');
+  const toEl = document.getElementById('ummaZakathTo');
+  if (!fromEl || !toEl) return;
+
+  if (mode === 'add') {
+    fromEl.value = 'New Assessment';
+    toEl.value = 'In Shop';
+  } else if (mode === 'move') {
+    if (fromEl.value === 'New Assessment') fromEl.value = 'In Shop';
+    toEl.value = 'Cash in Hand';
+  } else if (mode === 'payout') {
+    if (fromEl.value === 'New Assessment') fromEl.value = 'Cash in Hand';
+    toEl.value = 'Already Donated';
+  }
+  clearUmmaModalErrors();
+  updateUmmaPoolHint();
+}
+
+function openUmmaZakathModal(existingEntry = null) {
+  const modal = document.getElementById('ummaZakathModal');
+  if (!modal) return;
+  clearUmmaModalErrors();
+
+  const titleEl = document.getElementById('ummaZakathModalTitle');
+  const btnEl = document.getElementById('ummaZakathSubmitBtn');
+  const idEl = document.getElementById('ummaZakathEditingId');
+
+  if (existingEntry) {
+    if (titleEl) titleEl.innerText = "Edit Umma's Zakath Transfer";
+    if (btnEl) btnEl.innerText = 'Authorize & Update';
+    if (idEl) idEl.value = existingEntry.id || '';
+    document.getElementById('ummaZakathDate').value = existingEntry.date || todayLocalISO();
+    document.getElementById('ummaZakathAmount').value = existingEntry.amount || '';
+    document.getElementById('ummaZakathFrom').value = existingEntry.from || 'In Shop';
+    document.getElementById('ummaZakathTo').value = existingEntry.to || 'Cash in Hand';
+    document.getElementById('ummaZakathRemarks').value = existingEntry.remarks || '';
+  } else {
+    if (titleEl) titleEl.innerText = "Record Umma's Zakath Transfer";
+    if (btnEl) btnEl.innerText = 'Save Entry';
+    if (idEl) idEl.value = '';
+    document.getElementById('ummaZakathDate').value = todayLocalISO();
+    document.getElementById('ummaZakathAmount').value = '';
+    document.getElementById('ummaZakathFrom').value = 'New Assessment';
+    document.getElementById('ummaZakathTo').value = 'In Shop';
+    document.getElementById('ummaZakathRemarks').value = '';
+  }
+
+  updateUmmaPoolHint();
+  modal.classList.remove('hidden');
+  refreshIcons();
+}
+
+function closeUmmaZakathModal() {
+  const modal = document.getElementById('ummaZakathModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function commitUmmaZakathEntry(entry, isEdit) {
+  const list = Array.isArray(ummaZakathEntries) ? ummaZakathEntries : [];
+  if (isEdit) {
+    const idx = list.findIndex(x => String(x.id) === String(entry.id));
+    if (idx >= 0) list[idx] = entry;
+    else list.push(entry);
+  } else {
+    list.push(entry);
+  }
+  ummaZakathEntries = list;
+  persistLiveStorage(UMMA_ZAKATH_STORAGE_KEY, ummaZakathEntries);
+  renderUmmaZakathView();
+  refreshIcons();
+
+  if (cloudScriptUrl && !isDemoSandboxActive()) {
+    const action = isEdit ? 'updateUmmaZakath' : 'addUmmaZakath';
+    const { _pendingSync, ...cleanEntry } = entry;
+    sendToSheet({ action, entry: cleanEntry }, true).then(res => {
+      const ok = Boolean(res && res.status !== 'error');
+      const cur = ummaZakathEntries.find(x => String(x.id) === String(entry.id));
+      if (ok && cur) {
+        delete cur._pendingSync;
+        persistLiveStorage(UMMA_ZAKATH_STORAGE_KEY, ummaZakathEntries);
+      } else if (!ok && typeof enqueueSyncOperation === 'function') {
+        enqueueSyncOperation({
+          action,
+          entityId: entry.id,
+          payload: { entry: cleanEntry }
+        });
+      }
+      renderUmmaZakathView();
+    });
+  }
+}
+
+function handleUmmaZakathSubmit(e) {
+  e.preventDefault();
+  clearUmmaModalErrors();
+
+  const editingId = String(document.getElementById('ummaZakathEditingId')?.value || '').trim();
+  const dateVal = String(document.getElementById('ummaZakathDate')?.value || '').trim();
+  const amtRaw = document.getElementById('ummaZakathAmount')?.value;
+  const amount = Number(amtRaw);
+  const fromVal = String(document.getElementById('ummaZakathFrom')?.value || '').trim();
+  const toVal = String(document.getElementById('ummaZakathTo')?.value || '').trim();
+  const remarksVal = String(document.getElementById('ummaZakathRemarks')?.value || '').trim();
+
+  let hasError = false;
+  let firstInvalidId = null;
+
+  if (!dateVal) {
+    markUmmaFieldError('ummaZakathDate', 'Date is required');
+    hasError = true;
+    firstInvalidId = firstInvalidId || 'ummaZakathDate';
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    markUmmaFieldError('ummaZakathAmount', 'Enter a valid amount greater than ₹0');
+    hasError = true;
+    firstInvalidId = firstInvalidId || 'ummaZakathAmount';
+  }
+  if (!fromVal) {
+    markUmmaFieldError('ummaZakathFrom', 'Select a From bucket');
+    hasError = true;
+    firstInvalidId = firstInvalidId || 'ummaZakathFrom';
+  }
+  if (!toVal || fromVal === toVal) {
+    markUmmaFieldError('ummaZakathTo', 'From and To must be different');
+    hasError = true;
+    firstInvalidId = firstInvalidId || 'ummaZakathTo';
+  }
+  if (!remarksVal) {
+    markUmmaFieldError('ummaZakathRemarks', 'Remarks are mandatory');
+    hasError = true;
+    firstInvalidId = firstInvalidId || 'ummaZakathRemarks';
+  }
+
+  if (hasError) {
+    if (firstInvalidId) document.getElementById(firstInvalidId)?.focus();
+    return;
+  }
+
+  const existing = editingId ? ummaZakathEntries.find(x => String(x.id) === editingId) : null;
+  const nowStamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const entry = {
+    id: existing ? existing.id : `UZ_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    recordedAt: existing && existing.recordedAt ? existing.recordedAt : nowStamp,
+    date: dateVal,
+    from: fromVal,
+    to: toVal,
+    amount: Number(amount.toFixed(2)),
+    remarks: remarksVal,
+    _pendingSync: Boolean(cloudScriptUrl && !isDemoSandboxActive())
+  };
+
+  closeUmmaZakathModal();
+
+  if (existing) {
+    requestPinAuthorization(
+      "Authorize Umma Zakath Edit",
+      `Enter Master PIN to update ${formatINR(entry.amount)} (${entry.from} → ${entry.to})`,
+      () => commitUmmaZakathEntry(entry, true)
+    );
+  } else {
+    commitUmmaZakathEntry(entry, false);
+  }
+}
+
+function authorizeUmmaZakathEdit(entryId) {
+  const target = (Array.isArray(ummaZakathEntries) ? ummaZakathEntries : []).find(x => String(x.id) === String(entryId));
+  if (!target) return;
+  requestPinAuthorization(
+    "Authorize Umma Zakath Edit",
+    `Enter Master PIN to edit ${formatINR(target.amount)} (${target.from} → ${target.to})`,
+    () => openUmmaZakathModal(target)
+  );
+}
+
+function authorizeUmmaZakathDelete(entryId) {
+  const target = (Array.isArray(ummaZakathEntries) ? ummaZakathEntries : []).find(x => String(x.id) === String(entryId));
+  if (!target) return;
+  requestPinAuthorization(
+    "Authorize Umma Zakath Delete",
+    `Enter Master PIN to delete ${formatINR(target.amount)} on ${target.date}`,
+    async () => {
+      const prev = [...ummaZakathEntries];
+      ummaZakathEntries = ummaZakathEntries.filter(x => String(x.id) !== String(target.id));
+      persistLiveStorage(UMMA_ZAKATH_STORAGE_KEY, ummaZakathEntries);
+      renderUmmaZakathView();
+      refreshIcons();
+
+      if (cloudScriptUrl && !isDemoSandboxActive()) {
+        const res = await sendToSheet({ action: 'deleteUmmaZakath', id: target.id }, true);
+        if (!res || res.status === 'error') {
+          if (typeof enqueueSyncOperation === 'function') {
+            enqueueSyncOperation({
+              action: 'deleteUmmaZakath',
+              entityId: target.id,
+              payload: { id: target.id }
+            });
+          }
+          ummaZakathEntries = prev;
+          persistLiveStorage(UMMA_ZAKATH_STORAGE_KEY, ummaZakathEntries);
+          renderUmmaZakathView();
+        }
+      }
+    }
+  );
+}
+
 /* ---------------- DYNAMIC HEADER LEGEND & VIEW SWITCHER ---------------- */
 function getRocRateLabel() {
 const pct = (ROC_TARGET_MONTHLY_RATE * 100)
@@ -3862,7 +4272,7 @@ if (subTabKey === 'holdings') {
 setActivePrimaryShell('mainViewPortfolio', 'navLink-portfolio');
 } else {
 setActivePrimaryShell('mainViewProducts', 'navLink-products');
-['closedTrades', 'fyBreakdown', 'transactions', 'bankLedger', 'taxPnl', 'purification'].forEach(id => {
+['closedTrades', 'fyBreakdown', 'transactions', 'bankLedger', 'taxPnl', 'purification', 'ummaZakath'].forEach(id => {
 const el = document.getElementById(`tabContent-${id}`);
 if (el) el.classList.toggle('hidden', id !== subTabKey);
 });
@@ -3875,6 +4285,9 @@ dirtyTabs.taxPnl = false;
 } else if (dirtyTabs[dirtyKey]) {
 if (subTabKey === 'purification') {
   setCharitySubTab(currentCharitySubTab || 'zakath');
+} else if (subTabKey === 'ummaZakath') {
+  renderUmmaZakathView();
+  dirtyTabs.ummaZakath = false;
 } else {
   renderActiveTabOnly(getCachedEngineData());
 }
