@@ -2,12 +2,6 @@
 // MyFolioAI - Computational Portfolio Engine & 4-Curve Math (js/engine.js)
 // ============================================================================
 
-function computeHoldingDays(buyDateStr, sellDateStr = new Date()) {
-  const buyD = parseLocalDate(buyDateStr);
-  const sellD = sellDateStr instanceof Date ? sellDateStr : parseLocalDate(sellDateStr);
-  if (isNaN(buyD.getTime()) || isNaN(sellD.getTime())) return 0;
-  return Math.max(0, Math.round((sellD.getTime() - buyD.getTime()) / (1000 * 60 * 60 * 24)));
-}
 function computeEngine(txListOverride) {
   const sourceList = Array.isArray(txListOverride) ? txListOverride : transactions;
 
@@ -202,7 +196,9 @@ function computeEngine(txListOverride) {
             fyRealized[fy].gain += gain;
             fyRealized[fy].closedTradeCount += 1;
 
-            const holdingDays = computeHoldingDays(lot.date, tx.date);
+            const buyD = parseLocalDate(lot.date);
+            const sellD = parseLocalDate(tx.date);
+            const holdingDays = Math.max(0, Math.round((sellD - buyD) / (1000 * 60 * 60 * 24)));
             const isLtcg = holdingDays > 365;
 
             taxClosedLots.push({
@@ -416,21 +412,18 @@ function getElapsedMonths(dateStr1, dateStr2) {
 
 let cachedRocVersion = -1;
 let cachedRocHistoryLen = -1;
-let cachedRocRate = NaN;
 let cachedRocIsOverride = false;
 let cachedRocPoints = null;
 
 function computeRocFourCurves(computed) {
   const isDefaultSnapshot = !computed || computed === cachedEngineResult;
   const histLen = Array.isArray(chartHistoryRecords) ? chartHistoryRecords.length : 0;
-  const rate = ROC_TARGET_MONTHLY_RATE;
   if (
     isDefaultSnapshot &&
     !cachedRocIsOverride &&
     cachedRocPoints &&
     cachedRocVersion === cachedEngineVersion &&
-    cachedRocHistoryLen === histLen &&
-    cachedRocRate === rate
+    cachedRocHistoryLen === histLen
   ) {
     return cachedRocPoints;
   }
@@ -506,7 +499,6 @@ function computeRocFourCurves(computed) {
   if (isDefaultSnapshot) {
     cachedRocVersion = cachedEngineVersion;
     cachedRocHistoryLen = histLen;
-    cachedRocRate = rate;
     cachedRocIsOverride = false;
     cachedRocPoints = points;
   }
