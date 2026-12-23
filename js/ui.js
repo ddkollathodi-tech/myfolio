@@ -3272,13 +3272,15 @@ formatWorksheet(wsPurif, [14, 12, 16, 10, 16, 16, 18, 16, 18, 14]);
 XLSX.utils.book_append_sheet(wb, wsPurif, "Purification Ledger");
 
 const donRows = (donations || []).map(d => ({
-"Date": d.date,
-"Account": d.account,
-"Donated Amount": Number(d.amount || 0),
-"Remarks": d.remarks
+  "Date": d.date,
+  "Account": d.account,
+  "Category": getNormalizedEntryCategory(d),
+  "Source": String((d && d.source) || '').trim(),
+  "Donated Amount": Number(d.amount || 0),
+  "Remarks": d.remarks
 }));
 const wsDon = XLSX.utils.json_to_sheet(donRows);
-formatWorksheet(wsDon, [14, 14, 18, 32]);
+formatWorksheet(wsDon, [14, 14, 20, 14, 18, 32]);
 XLSX.utils.book_append_sheet(wb, wsDon, "Purification Donations");
 
 XLSX.writeFile(wb, `MyFolioAI_Portfolio_Report_${todayLocalISO()}.xlsx`);
@@ -4302,9 +4304,27 @@ remarks,
 debtToAsset: debtToAssetVal
 };
 
+newEntry._pendingSync = Boolean(cloudScriptUrl && !isDemoSandboxActive());
 transactions.push(newEntry);
 persistLiveStorage(STORAGE_KEY, transactions);
-sendToSheet({ action: 'addTransaction', transaction: newEntry });
+
+if (cloudScriptUrl && !isDemoSandboxActive()) {
+  const { _pendingSync, ...cleanEntry } = newEntry;
+  sendToSheet({ action: 'addTransaction', transaction: cleanEntry }, true).then(res => {
+    const ok = Boolean(res && res.status !== 'error');
+    const cur = transactions.find(t => String(t.id) === String(newEntry.id));
+    if (ok && cur) {
+      delete cur._pendingSync;
+      persistLiveStorage(STORAGE_KEY, transactions);
+    } else if (!ok && typeof enqueueSyncOperation === 'function') {
+      enqueueSyncOperation({
+        action: 'addTransaction',
+        entityId: newEntry.id,
+        payload: { transaction: cleanEntry }
+      });
+    }
+  });
+}
 
 updateStockAutocompleteOptions();
 closeTransactionModal();
