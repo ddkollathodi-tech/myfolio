@@ -232,11 +232,13 @@ function normalizeDonationCategory(rawCat) {
 function mergeDonationsById(incomingDonations) {
   const normalizedIncoming = (Array.isArray(incomingDonations) ? incomingDonations : []).map(item => ({
     ...item,
-    category: normalizeDonationCategory(item && item.category)
+    category: normalizeDonationCategory(item && item.category),
+    source: String((item && item.source) || '').trim()
   }));
   const normalizedLocal = (Array.isArray(donations) ? donations : []).map(item => ({
     ...item,
-    category: normalizeDonationCategory(item && item.category)
+    category: normalizeDonationCategory(item && item.category),
+    source: String((item && item.source) || '').trim()
   }));
   return mergeRecordsById(normalizedIncoming, normalizedLocal, 'addDonation', 'donation');
 }
