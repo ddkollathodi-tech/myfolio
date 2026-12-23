@@ -765,6 +765,7 @@ populateTaxFyOptions(data.fyRealized);
 populatePurificationFyOptions(data.purificationLots);
 
 if (activeMainView === 'dashboard') {
+renderDashboardPaceSlot(data);
 renderDashboardTrendChart(data);
 dirtyViews.dashboard = false;
 } else if (activeMainView === 'chart') {
@@ -5552,10 +5553,12 @@ function computeDashboardPaceMetrics(computed) {
   const totalRealizedPnL = Object.keys(fyMap).reduce((sum, fy) => sum + Number((fyMap[fy] && fyMap[fy].gain) || 0), 0);
   const totalPnL = Number(snap.lifetimePnL || 0);
   const netInvested = Number(snap.netInvested || 0);
+  const netWorth = Number(snap.netWorth || 0);
 
   return {
     elapsedMonths,
     monthsRounded: Math.max(1, Math.round(elapsedMonths)),
+    monthlyWealthPace: netWorth / elapsedMonths,
     avgMonthlyInvestment: netInvested > 0 ? netInvested / elapsedMonths : null,
     avgMonthlyRealisedReturn: totalRealizedPnL / elapsedMonths,
     avgMonthlyTotalReturn: totalPnL / elapsedMonths
@@ -5564,29 +5567,41 @@ function computeDashboardPaceMetrics(computed) {
 
 function renderDashboardPaceSlot(computed) {
   const slot = document.getElementById('dashboardPaceSlot');
+  const wealthBox = document.getElementById('dashboardPaceWealth');
   const invBox = document.getElementById('dashboardPaceInvested');
   const retBox = document.getElementById('dashboardPaceReturn');
-  if (!slot || !invBox || !retBox) return;
+  if (!slot || !wealthBox || !invBox || !retBox) return;
 
   const isMasked = !!(tabMaskStates && tabMaskStates.dashboard);
   const maskCls = isMasked ? 'privacy-blurred' : '';
   const pace = computeDashboardPaceMetrics(computed || getCachedEngineData());
+  const monthsLabel = `(${pace.monthsRounded} mo)`;
 
-  slot.classList.add('hidden');
-  slot.classList.remove('flex');
-  invBox.classList.add('hidden');
-  invBox.classList.remove('flex');
-  retBox.classList.add('hidden');
-  retBox.classList.remove('flex');
+  [slot, wealthBox, invBox, retBox].forEach(el => {
+    el.classList.add('hidden');
+    el.classList.remove('flex');
+  });
 
-  if (selectedDashboardMetric === 'netInvested') {
+  if (selectedDashboardMetric === 'netWorth') {
+    const valEl = document.getElementById('dashPaceWealthVal');
+    const moEl = document.getElementById('dashPaceWealthMonths');
+    if (valEl) {
+      valEl.innerText = formatINR(pace.monthlyWealthPace, 0);
+      valEl.className = `font-extrabold text-blue-700 dark:text-blue-400 tabular-nums ${maskCls}`;
+    }
+    if (moEl) moEl.innerText = monthsLabel;
+    wealthBox.classList.remove('hidden');
+    wealthBox.classList.add('flex');
+    slot.classList.remove('hidden');
+    slot.classList.add('flex');
+  } else if (selectedDashboardMetric === 'netInvested') {
     const valEl = document.getElementById('dashPaceInvestedVal');
     const moEl = document.getElementById('dashPaceInvestedMonths');
     if (valEl) {
       valEl.innerText = pace.avgMonthlyInvestment !== null ? formatINR(pace.avgMonthlyInvestment, 0) : '—';
       valEl.className = `font-extrabold text-rose-600 dark:text-rose-400 tabular-nums ${maskCls}`;
     }
-    if (moEl) moEl.innerText = `(${pace.monthsRounded} mo)`;
+    if (moEl) moEl.innerText = monthsLabel;
     invBox.classList.remove('hidden');
     invBox.classList.add('flex');
     slot.classList.remove('hidden');
@@ -5594,8 +5609,12 @@ function renderDashboardPaceSlot(computed) {
   } else if (selectedDashboardMetric === 'lifetimePnL') {
     const rEl = document.getElementById('dashPaceRealisedVal');
     const tEl = document.getElementById('dashPaceTotalVal');
+    const rMoEl = document.getElementById('dashPaceRealisedMonths');
+    const tMoEl = document.getElementById('dashPaceTotalMonths');
     const rVal = pace.avgMonthlyRealisedReturn;
     const tVal = pace.avgMonthlyTotalReturn;
+    if (rMoEl) rMoEl.innerText = monthsLabel;
+    if (tMoEl) tMoEl.innerText = monthsLabel;
     if (rEl) {
       rEl.innerText = `${rVal >= 0 ? '+' : ''}${formatINR(rVal, 0)}`;
       rEl.className = `font-extrabold tabular-nums ${maskCls} ${rVal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
