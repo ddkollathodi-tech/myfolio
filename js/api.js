@@ -246,10 +246,13 @@ function mergeRecordsById(incomingList, localList, actionName, payloadKey) {
 
   const pendingDeleteIds = new Set(
     loadSyncOutbox()
-      .filter(op => (op.action === 'deleteTransaction' || op.action === 'deleteDonation') && op.entityId)
+      .filter(op => (
+        op.action === 'deleteTransaction' ||
+        op.action === 'deleteDonation' ||
+        op.action === 'deleteUmmaZakath'
+      ) && op.entityId)
       .map(op => String(op.entityId).trim())
   );
-
   const filteredIncoming = incoming.filter(item => !pendingDeleteIds.has(String(item && item.id || '').trim()));
 
   const offlinePending = (Array.isArray(localList) ? localList : []).filter(item => {
@@ -343,6 +346,11 @@ if (hasValidLedger) {
 if (data && Array.isArray(data.donations)) {
 donations = mergeDonationsById(data.donations);
 saveJsonStorage(DONATIONS_STORAGE_KEY, donations);
+}
+
+if (data && Array.isArray(data.ummaZakath)) {
+  ummaZakathEntries = mergeRecordsById(data.ummaZakath, ummaZakathEntries, 'addUmmaZakath', 'entry');
+  saveJsonStorage(UMMA_ZAKATH_STORAGE_KEY, ummaZakathEntries);
 }
 
 if (data && Array.isArray(data.chartHistory)) {
