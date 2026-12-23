@@ -1985,116 +1985,31 @@ sortedFys.map(fy => `<option value="${esc(fy)}">${esc(fy)}</option>`).join('');
 select.dataset.optionsSig = fySig;
 }
 
-if (!hasAutoSelectedRecentObligationFy) {
-    const latestObFy = getLatestZakathObligationFy();
-    if (latestObFy && fySet.has(latestObFy)) {
-      currentPurificationFyFilter = latestObFy;
-      select.value = latestObFy;
-      hasAutoSelectedRecentObligationFy = true;
-      return;
-    }
-    hasAutoSelectedRecentObligationFy = true;
-  }
-
-  select.value = (prevVal === 'ALL' || fySet.has(prevVal)) ? prevVal : 'ALL';
-  currentPurificationFyFilter = select.value;
+select.value = (prevVal === 'ALL' || fySet.has(prevVal)) ? prevVal : 'ALL';
+currentPurificationFyFilter = select.value;
 }
 
 function setPurificationFyFilter(fy) {
-  hasAutoSelectedRecentObligationFy = true;
-  currentPurificationFyFilter = fy || 'ALL';
-  purificationLotsCurrentPage = 1;
-  renderPurificationView(getCachedEngineData());
-  refreshIcons();
-}
-
-let currentCharitySubTab = 'zakath'; // 'zakath' | 'purification'
-let currentZakathSourceFilter = 'TOTAL'; // 'TOTAL' | 'Stocks' | 'Shop' | 'Others'
-let hasAutoSelectedRecentObligationFy = false;
-
-function getLatestZakathObligationFy() {
-  const list = Array.isArray(donations) ? donations : [];
-  const obligations = list.filter(d => getNormalizedEntryCategory(d) === 'Zakath Obligation' && d && d.date);
-  if (obligations.length === 0) return null;
-
-  obligations.sort((a, b) => {
-    const ta = parseLocalDate(a.date).getTime();
-    const tb = parseLocalDate(b.date).getTime();
-    if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return tb - ta;
-    return String(b.date || '').localeCompare(String(a.date || ''));
-  });
-
-  return getFinancialYear(obligations[0].date);
-}
-
-function normalizeZakathSource(raw) {
-  const clean = String(raw || '').trim().toLowerCase();
-  if (clean === 'stocks' || clean === 'stock') return 'Stocks';
-  if (clean === 'shop') return 'Shop';
-  return 'Others';
-}
-
-function matchesZakathSource(entry, source = currentZakathSourceFilter) {
-  if (source === 'TOTAL') return true;
-  return normalizeZakathSource(entry && entry.source) === source;
-}
-
-function setCharitySubTab(subTab) {
-  currentCharitySubTab = subTab === 'zakath' ? 'zakath' : 'purification';
-
-  const purifPanel = document.getElementById('charityPanel-purification');
-  const zakathPanel = document.getElementById('charityPanel-zakath');
-  const acctFilter = document.getElementById('purificationAccountFilterGroup');
-  const srcFilter = document.getElementById('zakathSourceFilterGroup');
-
-  if (purifPanel) purifPanel.classList.toggle('hidden', currentCharitySubTab !== 'purification');
-  if (zakathPanel) zakathPanel.classList.toggle('hidden', currentCharitySubTab !== 'zakath');
-  if (acctFilter) acctFilter.classList.toggle('hidden', currentCharitySubTab !== 'purification');
-  if (srcFilter) srcFilter.classList.toggle('hidden', currentCharitySubTab !== 'zakath');
-
-  ['purification', 'zakath'].forEach(k => {
-    const btn = document.getElementById(`charitySubTabBtn-${k}`);
-    if (!btn) return;
-    btn.className = k === currentCharitySubTab
-      ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-teal-600 text-white shadow-2xs'
-      : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
-  });
-
-  renderPurificationView(getCachedEngineData());
-  refreshIcons();
-}
-
-function setZakathSourceFilter(source) {
-  currentZakathSourceFilter = ['Stocks', 'Shop', 'Others', 'TOTAL'].includes(source)
-    ? source
-    : 'Stocks';
-
-  ['TOTAL', 'Stocks', 'Shop', 'Others'].forEach(key => {
-    const btn = document.getElementById(`zakathSourceBtn-${key}`);
-    if (!btn) return;
-    btn.className = key === currentZakathSourceFilter
-      ? 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold'
-      : 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
-  });
-
-  renderPurificationView(getCachedEngineData());
-  refreshIcons();
+currentPurificationFyFilter = fy || 'ALL';
+purificationLotsCurrentPage = 1;
+renderPurificationView(getCachedEngineData());
+refreshIcons();
 }
 
 function setPurificationAccountFilter(acct) {
-  currentPurificationAccountFilter = acct;
-  purificationLotsCurrentPage = 1;
-  ['ALL', ...CALIB_ACCOUNTS].forEach(key => {
-    const btn = document.getElementById(`purifAcctBtn-${key}`);
-    if (!btn) return;
-    if (key === acct) {
-      btn.className = 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold';
-    } else {
-      btn.className = 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
-    }
-  });
-  renderPurificationView(getCachedEngineData());
-  refreshIcons();
+currentPurificationAccountFilter = acct;
+purificationLotsCurrentPage = 1;
+['ALL', ...CALIB_ACCOUNTS].forEach(key => {
+const btn = document.getElementById(`purifAcctBtn-${key}`);
+if (!btn) return;
+if (key === acct) {
+btn.className = 'px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold';
+} else {
+btn.className = 'px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium';
+}
+});
+renderPurificationView(getCachedEngineData());
+refreshIcons();
 }
 
 function renderPurificationView(data) {
@@ -2118,17 +2033,17 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
     return true;
   });
 
-  // Zakath (Payments & Obligations): filtered by FY and active source pill (Stocks / Shop / Others / Total)
+  // Zakath (Payments & Obligations): ALWAYS Combined across accounts, filtered by FY only
   const filteredZakathEntries = allDonations.filter(d => {
     if (resolveCat(d) !== 'Zakath') return false;
     if (fyFilter !== 'ALL' && getFinancialYear(d.date) !== fyFilter) return false;
-    return matchesZakathSource(d);
+    return true;
   });
 
   const allZakathObligations = allDonations.filter(d => resolveCat(d) === 'Zakath Obligation');
   const filteredZakathObligations = allZakathObligations.filter(d => {
     if (fyFilter !== 'ALL' && getFinancialYear(d.date) !== fyFilter) return false;
-    return matchesZakathSource(d);
+    return true;
   });
 
   let totalPositiveGain = 0;
@@ -2144,12 +2059,6 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
   const totalZakathDue = filteredZakathObligations.reduce((sum, d) => sum + Number(d.amount || 0), 0);
   const totalZakathPaid = filteredZakathEntries.reduce((sum, d) => sum + Number(d.amount || 0), 0);
   const zakathBalance = totalZakathDue - totalZakathPaid;
-
-  const activeBadgeText = currentZakathSourceFilter === 'TOTAL' ? 'Total' : currentZakathSourceFilter;
-  ['zakathCardBadge-due', 'zakathCardBadge-paid', 'zakathCardBadge-bal'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerText = activeBadgeText;
-  });
 
   const dueEl = document.getElementById('purifTotalDueVal');
   const profitSubEl = document.getElementById('purifTotalProfitSub');
@@ -2189,6 +2098,7 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
     }
   }
 
+  // Combined Zakath KPI Cards
   const zDueEl = document.getElementById('zakathTotalDueVal');
   const zDueSubEl = document.getElementById('zakathDueSub');
   if (zDueEl) {
@@ -2229,7 +2139,11 @@ const resolveCat = (d) => getNormalizedEntryCategory(d);
     }
   }
 
+  // Render Annual Combined Zakath Obligations Table
   renderZakathObligationsTable(allZakathObligations, allDonations, fyFilter, maskClass);
+
+  // Payment Log combines Purification (account+FY filtered) and Combined Zakath (FY filtered)
+  const filteredEntries = [...filteredPurificationEntries, ...filteredZakathEntries];
 
 const lotsBadge = document.getElementById('purifLotsCountBadge');
 if (lotsBadge) lotsBadge.innerText = `${profitableLots.length} Profitable Lots`;
@@ -2289,55 +2203,34 @@ lotsTbody.appendChild(tr);
 }
 }
 
-  const purifDonTbody = document.getElementById('purificationDonationsTableBody');
-  if (purifDonTbody) {
-    purifDonTbody.innerHTML = '';
-    const sortedPurif = [...filteredPurificationEntries].sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
-    if (sortedPurif.length === 0) {
-      purifDonTbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400 dark:text-slate-500 font-medium">No purification donations recorded for this filter.</td></tr>`;
+const donTbody = document.getElementById('donationsLogTableBody');
+  if (donTbody) {
+    donTbody.innerHTML = '';
+    const sortedEntries = [...filteredEntries].sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
+
+    if (sortedEntries.length === 0) {
+      donTbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400 dark:text-slate-500 font-medium">No Zakath or Purification entries recorded yet. Click <b>+ Record Transaction</b> to add one.</td></tr>`;
     } else {
-      sortedPurif.forEach(don => {
+      sortedEntries.forEach(don => {
         const donId = esc(String(don.id || ''));
+        const cat = resolveCat(don);
+        const catBadgeCls = cat === 'Zakath'
+          ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+          : 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800';
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
         tr.innerHTML = `
           <td class="py-2.5 px-3 tabular-nums text-slate-500 dark:text-slate-400">${esc(don.date)}</td>
           <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1F2E] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#222836]">${esc(don.account)}</span></td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${catBadgeCls}">${esc(cat)}</span></td>
           <td class="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400 ${maskClass}">${formatINR(don.amount)}</td>
           <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${esc(don.remarks)}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1.5">
-            <button type="button" data-donation-edit-id="${donId}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[11px] font-bold transition">Edit</button>
-            <button type="button" data-donation-delete-id="${donId}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[11px] font-bold transition">Delete</button>
+            <button type="button" data-donation-edit-id="${donId}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800 text-[11px] font-bold transition">Edit</button>
+            <button type="button" data-donation-delete-id="${donId}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-[11px] font-bold transition">Delete</button>
           </td>
         `;
-        purifDonTbody.appendChild(tr);
-      });
-    }
-  }
-
-  const zakathPayTbody = document.getElementById('zakathPaymentsTableBody');
-  if (zakathPayTbody) {
-    zakathPayTbody.innerHTML = '';
-    const sortedZakath = [...filteredZakathEntries].sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
-    if (sortedZakath.length === 0) {
-      zakathPayTbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400 dark:text-slate-500 font-medium">No Zakath payments recorded for this filter.</td></tr>`;
-    } else {
-      sortedZakath.forEach(don => {
-        const donId = esc(String(don.id || ''));
-        const srcLabel = normalizeZakathSource(don.source);
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 tabular-nums text-slate-500 dark:text-slate-400">${esc(don.date)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">${esc(srcLabel)}</span></td>
-          <td class="py-2.5 px-3 text-right tabular-nums font-bold text-emerald-600 dark:text-emerald-400 ${maskClass}">${formatINR(don.amount)}</td>
-          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${esc(don.remarks)}</td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1.5">
-            <button type="button" data-donation-edit-id="${donId}" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 text-[11px] font-bold transition">Edit</button>
-            <button type="button" data-donation-delete-id="${donId}" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[11px] font-bold transition">Delete</button>
-          </td>
-        `;
-        zakathPayTbody.appendChild(tr);
+        donTbody.appendChild(tr);
       });
     }
   }
@@ -2370,11 +2263,10 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
 
   const rows = (Array.isArray(allObligations) ? allObligations : [])
     .filter(ob => fyFilter === 'ALL' || getFinancialYear(ob.date) === fyFilter)
-    .filter(ob => matchesZakathSource(ob))
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-slate-400 dark:text-slate-500 font-medium">No Zakath obligation recorded${fyFilter !== 'ALL' ? ` for ${esc(fyFilter)}` : ''}. Use <b>Record Transaction &rarr; Set Zakath Obligation (FY)</b>.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-slate-400 dark:text-slate-500 font-medium">No combined Zakath obligation recorded${fyFilter !== 'ALL' ? ` for ${esc(fyFilter)}` : ''}. Click <b>+ Add / Update FY Obligation</b> to set one.</td></tr>`;
     return;
   }
 
@@ -2382,13 +2274,8 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
     const obFy = getFinancialYear(ob.date);
     const obId = esc(String(ob.id || ''));
     const obAmt = Number(ob.amount || 0);
-    const rowSource = normalizeZakathSource(ob.source);
     const paidForFy = (Array.isArray(allDonationsList) ? allDonationsList : [])
-      .filter(d =>
-        getNormalizedEntryCategory(d) === 'Zakath' &&
-        getFinancialYear(d.date) === obFy &&
-        normalizeZakathSource(d.source) === rowSource
-      )
+      .filter(d => getNormalizedEntryCategory(d) === 'Zakath' && getFinancialYear(d.date) === obFy)
       .reduce((s, d) => s + Number(d.amount || 0), 0);
     const bal = obAmt - paidForFy;
 
@@ -2406,7 +2293,7 @@ function renderZakathObligationsTable(allObligations, allDonationsList, fyFilter
     tr.className = 'hover:bg-slate-50 dark:hover:bg-[#1A1F2E]/50 border-b border-slate-100 dark:border-[#222836]/80 transition-colors';
     tr.innerHTML = `
       <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${esc(obFy)}</td>
-      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">${esc(rowSource)}</span></td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">Combined</span></td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold text-purple-600 dark:text-purple-400 ${maskClass}">${formatINR(obAmt)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-indigo-600 dark:text-indigo-400 ${maskClass}">${formatINR(paidForFy)}</td>
       <td class="py-2.5 px-3 text-right tabular-nums font-bold ${balCls} ${maskClass}">${balLabel}</td>
@@ -2437,7 +2324,6 @@ function openZakathObligationModal(editId = null) {
   });
 
   const fySelect = document.getElementById('zakathObligationFy');
-  const srcSelect = document.getElementById('zakathObligationSource');
   const amtInput = document.getElementById('zakathObligationAmount');
   const remInput = document.getElementById('zakathObligationRemarks');
   const editIdInput = document.getElementById('zakathObligationEditingId');
@@ -2455,11 +2341,9 @@ function openZakathObligationModal(editId = null) {
 
   if (targetOb) {
     const obFy = getFinancialYear(targetOb.date);
-    const obSource = String(targetOb.source || 'Others').trim();
-    if (titleEl) titleEl.innerText = `Edit Zakath Obligation (${obFy} • ${obSource})`;
+    if (titleEl) titleEl.innerText = `Edit Zakath Obligation (${obFy})`;
     if (editIdInput) editIdInput.value = targetOb.id || '';
     if (fySelect) fySelect.value = obFy;
-    if (srcSelect) srcSelect.value = obSource;
     if (amtInput) amtInput.value = targetOb.amount || '';
     if (remInput) remInput.value = targetOb.remarks || '';
   } else {
@@ -2482,13 +2366,9 @@ function onZakathObligationFyChange() {
   const titleEl = document.getElementById('zakathObligationModalTitle');
   if (!fySelect) return;
 
-  const srcSelect = document.getElementById('zakathObligationSource');
   const chosenFy = fySelect.value || getFinancialYear(todayLocalISO());
-  const chosenSource = (srcSelect && srcSelect.value) ? srcSelect.value : 'Stocks';
   const existingForFy = (Array.isArray(donations) ? donations : []).find(d =>
-    getNormalizedEntryCategory(d) === 'Zakath Obligation' &&
-    getFinancialYear(d.date) === chosenFy &&
-    String(d.source || 'Others').trim() === chosenSource
+    getNormalizedEntryCategory(d) === 'Zakath Obligation' && getFinancialYear(d.date) === chosenFy
   );
 
   if (existingForFy) {
@@ -2540,22 +2420,16 @@ function handleZakathObligationSubmit(e) {
   if (!remVal) { markErr(remEl, 'Notes / calculation basis is required'); hasError = true; }
   if (hasError) return;
 
-  const srcEl = document.getElementById('zakathObligationSource');
-  const chosenSource = srcEl ? String(srcEl.value || 'Stocks').trim() : 'Stocks';
   const roundedAmt = Number(amtVal.toFixed(2));
   const anchorDate = getFyAnchorIsoDate(fyVal);
   const existingById = editIdEl && editIdEl.value
     ? donations.find(d => String(d.id) === String(editIdEl.value).trim())
     : null;
   const existingByFy = existingById || donations.find(d =>
-    getNormalizedEntryCategory(d) === 'Zakath Obligation' &&
-    getFinancialYear(d.date) === fyVal &&
-    String(d.source || 'Others').trim().toLowerCase() === chosenSource.toLowerCase()
+    getNormalizedEntryCategory(d) === 'Zakath Obligation' && getFinancialYear(d.date) === fyVal
   );
 
-  const actionLabel = existingByFy
-    ? `update ${fyVal} (${chosenSource}) Zakath Obligation`
-    : `set ${fyVal} (${chosenSource}) Zakath Obligation`;
+  const actionLabel = existingByFy ? `update ${fyVal} Zakath Obligation` : `set ${fyVal} Zakath Obligation`;
 
   requestPinAuthorization(
     'Authorize Zakath Obligation',
@@ -2567,7 +2441,6 @@ function handleZakathObligationSubmit(e) {
           date: anchorDate,
           account: 'Combined',
           category: 'Zakath Obligation',
-          source: chosenSource,
           amount: roundedAmt,
           remarks: remVal
         };
@@ -2583,7 +2456,6 @@ function handleZakathObligationSubmit(e) {
           date: anchorDate,
           account: 'Combined',
           category: 'Zakath Obligation',
-          source: chosenSource,
           amount: roundedAmt,
           remarks: remVal
         };
@@ -2718,22 +2590,14 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
   const catLockedText = document.getElementById('donationCategoryLockedText');
   const topGrid = document.getElementById('donationTopFieldsGrid');
   const acctGroup = document.getElementById('donationAccountFieldGroup');
-  const srcGroup = document.getElementById('donationSourceFieldGroup');
-  const srcSelect = document.getElementById('donationSource');
 
   if (catInput) catInput.value = normalizedCat;
   if (catLockedText) catLockedText.innerText = normalizedCat;
 
   if (normalizedCat === 'Zakath') {
     if (acctGroup) acctGroup.classList.add('hidden');
-    if (srcGroup) srcGroup.classList.remove('hidden');
-    if (srcSelect) {
-      srcSelect.value = existingEntry && existingEntry.source
-        ? normalizeZakathSource(existingEntry.source)
-        : (currentZakathSourceFilter === 'TOTAL' ? 'Stocks' : currentZakathSourceFilter);
-    }
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-    if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment';
+    if (titleEl) titleEl.innerText = existingEntry ? 'Edit Zakath Payment' : 'Record Zakath Payment (Combined)';
     if (submitBtn) {
       submitBtn.innerText = existingEntry ? 'Update Zakath' : 'Save Zakath';
       submitBtn.className = 'px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-2xs';
@@ -2741,7 +2605,6 @@ function openRecordDonationModal(presetCategory = 'Purification', existingEntry 
     if (iconWrap) iconWrap.className = 'h-9 w-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center';
     if (catLockedBadge) catLockedBadge.className = 'w-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-lg p-2 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-between select-none';
   } else {
-    if (srcGroup) srcGroup.classList.add('hidden');
     if (acctGroup) acctGroup.classList.remove('hidden');
     if (topGrid) topGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
     if (titleEl) titleEl.innerText = existingEntry ? 'Edit Purification Donation' : 'Record Purification Donation';
@@ -2824,15 +2687,11 @@ function handleDonationSubmit(e) {
   if (editingId) {
     const idx = donations.findIndex(d => String(d.id) === editingId);
     if (idx !== -1) {
-      const source = category === 'Zakath'
-        ? String((document.getElementById('donationSource')?.value || 'Stocks')).trim()
-        : '';
       const updatedDonation = {
         ...donations[idx],
         date,
         account,
         category,
-        source,
         amount: roundedAmt,
         remarks
       };
@@ -2843,15 +2702,11 @@ function handleDonationSubmit(e) {
       }
     }
   } else {
-    const source = category === 'Zakath'
-      ? String((document.getElementById('donationSource')?.value || 'Stocks')).trim()
-      : '';
     const newDonation = {
       id: `DON_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       date,
       account,
       category,
-      source,
       amount: roundedAmt,
       remarks
     };
@@ -3869,11 +3724,7 @@ if (subTabKey === 'taxPnl') {
 setTaxAccountFilter(currentTaxAccountFilter || 'Me');
 dirtyTabs.taxPnl = false;
 } else if (dirtyTabs[dirtyKey]) {
-if (subTabKey === 'purification') {
-  setCharitySubTab(currentCharitySubTab || 'zakath');
-} else {
-  renderActiveTabOnly(getCachedEngineData());
-}
+renderActiveTabOnly(getCachedEngineData());
 }
 refreshIcons();
 }
@@ -5834,4 +5685,3 @@ dashboardChartInstance = new Chart(ctx, {
 });
 dashboardChartInstance.$fyBreakdownSeries = fyBreakdown;
 }
-
