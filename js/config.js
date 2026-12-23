@@ -18,6 +18,7 @@ const LAST_PRICE_UPDATE_KEY = 'MYFOLIOAI_LAST_PRICE_UPDATE';
 const LAST_BACKUP_TIME_KEY = 'MYFOLIOAI_LAST_BACKUP_TIME';
 const CASH_CALIB_KEY = 'MYFOLIOAI_CASH_CALIBRATION';
 const DONATIONS_STORAGE_KEY = 'MYFOLIOAI_DONATIONS';
+const UMMA_ZAKATH_STORAGE_KEY = 'MYFOLIOAI_UMMA_ZAKATH';
 const SYNC_OUTBOX_STORAGE_KEY = 'MYFOLIOAI_SYNC_OUTBOX';
 
 const CALIB_ACCOUNTS = ['Me', 'Wife', 'Mom', 'Brother'];
@@ -48,6 +49,7 @@ function saveJsonStorage(key, value) {
 // ---------------- SHARED RUNTIME STATE ----------------
 let transactions = [];
 let donations = loadJsonStorage(DONATIONS_STORAGE_KEY, []);
+let ummaZakathEntries = loadJsonStorage(UMMA_ZAKATH_STORAGE_KEY, []);
 let chartHistoryRecords = loadJsonStorage(CHART_HISTORY_KEY, []);
 let stockMasterList = loadJsonStorage(STOCK_MASTER_KEY, []);
 let sectorsList = loadJsonStorage(SECTORS_LIST_KEY, []);
@@ -102,7 +104,8 @@ let tabMaskStates = {
   ledger: true,
   bankLedger: true,
   taxPnl: true,
-  purification: true
+  purification: true,
+  ummaZakath: true
 };
 
 // Cloud Sync & Handshake State
