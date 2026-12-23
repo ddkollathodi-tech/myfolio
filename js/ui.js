@@ -4755,18 +4755,40 @@ profit: Math.round(profit)
 };
 
 if (cloudScriptUrl) {
-sendToSheet(snapshotPayload);
-}
+const snapRecord = {
+  date: dateStr,
+  netCapital: Math.round(netCap),
+  cash: Math.round(cash),
+  stocks: Math.round(stockVal),
+  portfolioValue: Math.round(portVal),
+  profit: Math.round(profit),
+  _pendingSync: Boolean(cloudScriptUrl && !isDemoSandboxActive())
+};
 
-chartHistoryRecords.push({
-date: dateStr,
-netCapital: Math.round(netCap),
-cash: Math.round(cash),
-stocks: Math.round(stockVal),
-portfolioValue: Math.round(portVal),
-profit: Math.round(profit)
-});
+const existingIdx = chartHistoryRecords.findIndex(r => String(r && r.date || '').trim() === dateStr);
+if (existingIdx >= 0) {
+  chartHistoryRecords[existingIdx] = snapRecord;
+} else {
+  chartHistoryRecords.push(snapRecord);
+}
 persistLiveStorage(CHART_HISTORY_KEY, chartHistoryRecords);
+
+if (cloudScriptUrl && !isDemoSandboxActive()) {
+  sendToSheet(snapshotPayload, true).then(res => {
+    const ok = Boolean(res && res.status !== 'error');
+    const target = chartHistoryRecords.find(r => String(r && r.date || '').trim() === dateStr);
+    if (ok && target) {
+      delete target._pendingSync;
+      persistLiveStorage(CHART_HISTORY_KEY, chartHistoryRecords);
+    } else if (typeof enqueueSyncOperation === 'function') {
+      enqueueSyncOperation({
+        action: 'recordSnapshot',
+        entityId: dateStr,
+        payload: snapshotPayload
+      });
+    }
+  });
+}
 
 closeMonthEndModal();
 recalculateAndRender(false);
