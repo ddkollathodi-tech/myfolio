@@ -416,18 +416,21 @@ function getElapsedMonths(dateStr1, dateStr2) {
 
 let cachedRocVersion = -1;
 let cachedRocHistoryLen = -1;
+let cachedRocRate = NaN;
 let cachedRocIsOverride = false;
 let cachedRocPoints = null;
 
 function computeRocFourCurves(computed) {
   const isDefaultSnapshot = !computed || computed === cachedEngineResult;
   const histLen = Array.isArray(chartHistoryRecords) ? chartHistoryRecords.length : 0;
+  const rate = ROC_TARGET_MONTHLY_RATE;
   if (
     isDefaultSnapshot &&
     !cachedRocIsOverride &&
     cachedRocPoints &&
     cachedRocVersion === cachedEngineVersion &&
-    cachedRocHistoryLen === histLen
+    cachedRocHistoryLen === histLen &&
+    cachedRocRate === rate
   ) {
     return cachedRocPoints;
   }
@@ -503,6 +506,7 @@ function computeRocFourCurves(computed) {
   if (isDefaultSnapshot) {
     cachedRocVersion = cachedEngineVersion;
     cachedRocHistoryLen = histLen;
+    cachedRocRate = rate;
     cachedRocIsOverride = false;
     cachedRocPoints = points;
   }
