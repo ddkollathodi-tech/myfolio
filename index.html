@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MyFolio.AI">
-<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230B1736'/%3E%3Cpolygon points='72,410 132,235 212,212 152,410' fill='%233B82F6'/%3E%3Cpolygon points='212,410 294,155 374,132 292,410' fill='%2360A5FA'/%3E%3Cpolygon points='352,410 452,75 512,55 432,410' fill='%2393C5FD'/%3E%3C/svg%3E">
 <!-- === PWA APP MODE END === -->
 
 <!-- Non-blocking Google Fonts -->
@@ -2003,259 +2003,255 @@ title="Toggle Purification Stealth Mask"
 
 <!-- Controls & Filter Bar -->
 <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#131722] px-4 py-3 rounded-2xl border border-slate-200/90 dark:border-[#222836] shadow-2xs">
-  <div class="flex items-center flex-wrap gap-2.5">
-    <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[#0A0C10] border border-slate-200/80 dark:border-[#222836] gap-1">
-      <button type="button" id="charitySubTabBtn-zakath" onclick="setCharitySubTab('zakath')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#0B1F4C] dark:bg-teal-600 text-white shadow-2xs">
-        Zakath
-      </button>
-      <button type="button" id="charitySubTabBtn-purification" onclick="setCharitySubTab('purification')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
-        Purification
-      </button>
-    </div>
-
-    <div class="hidden sm:block h-6 w-px bg-slate-200 dark:bg-[#222836]"></div>
-
-    <div class="flex items-center space-x-1.5 text-xs">
-      <span class="text-slate-500 dark:text-slate-400 font-bold">FY:</span>
-      <select id="purificationFyFilter" onchange="setPurificationFyFilter(this.value)" class="bg-slate-50 dark:bg-[#1A1F2E] border border-slate-200 dark:border-[#222836] rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white font-bold focus:outline-none focus:border-teal-500">
-        <option value="ALL">All Financial Years</option>
-      </select>
-    </div>
-
-    <div id="purificationAccountFilterGroup" class="inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold"></div>
-
-    <div id="zakathSourceFilterGroup" class="inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold gap-0.5">
-      <button type="button" id="zakathSourceBtn-TOTAL" onclick="setZakathSourceFilter('TOTAL')"
-        class="px-2.5 py-1 rounded-md transition-all bg-white dark:bg-[#131722] text-slate-900 dark:text-white shadow-2xs font-semibold">Total</button>
-      <button type="button" id="zakathSourceBtn-Stocks" onclick="setZakathSourceFilter('Stocks')"
-        class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Stocks</button>
-      <button type="button" id="zakathSourceBtn-Shop" onclick="setZakathSourceFilter('Shop')"
-        class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Shop</button>
-      <button type="button" id="zakathSourceBtn-Others" onclick="setZakathSourceFilter('Others')"
-        class="px-2.5 py-1 rounded-md transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium">Others</button>
-    </div>
-  </div>
-
-  <div class="relative" id="donationActionDropdownWrap">
-    <button type="button" onclick="toggleDonationActionDropdown(event)" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-2xs transition cursor-pointer">
-      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-      <span>Record Transaction</span>
-      <i data-lucide="chevron-down" id="donationDropdownChevron" class="w-3.5 h-3.5 transition-transform duration-150"></i>
-    </button>
-
-    <div id="donationActionDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white dark:bg-[#131722] rounded-2xl shadow-xl border border-slate-200 dark:border-[#222836] py-1.5 z-40 text-xs font-semibold">
-      <button type="button" onclick="openZakathObligationModal()" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
-        <span class="w-2 h-2 rounded-full bg-purple-500 mr-2.5 shrink-0"></span>
-        <span>Set Zakath Obligation (FY)</span>
-      </button>
-      <button type="button" onclick="openRecordDonationModal('Zakath')" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
-        <span class="w-2 h-2 rounded-full bg-indigo-500 mr-2.5 shrink-0"></span>
-        <span>Record Zakath Payment</span>
-      </button>
-      <div class="border-t border-slate-100 dark:border-[#222836] my-1"></div>
-      <button type="button" onclick="openRecordDonationModal('Purification')" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
-        <span class="w-2 h-2 rounded-full bg-teal-500 mr-2.5 shrink-0"></span>
-        <span>Record Purification Donation</span>
-      </button>
-    </div>
-  </div>
+<div class="flex items-center flex-wrap gap-2.5">
+<div class="flex items-center space-x-1.5 text-xs">
+<span class="text-slate-500 dark:text-slate-400 font-bold">FY:</span>
+<select id="purificationFyFilter" onchange="setPurificationFyFilter(this.value)" class="bg-slate-50 dark:bg-[#1A1F2E] border border-slate-200 dark:border-[#222836] rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white font-bold focus:outline-none focus:border-teal-500">
+<option value="ALL">All Financial Years</option>
+</select>
 </div>
 
-<!-- SUB-PANEL 1: PURIFICATION -->
-<div id="charityPanel-purification" class="space-y-5 hidden">
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-amber-200/80 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Obligation</span>
-        <span class="h-7 w-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i data-lucide="scale" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="purifTotalDueVal" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">₹0.00</div>
-      <div id="purifTotalProfitSub" class="text-[11px] text-slate-500 dark:text-slate-400">From ₹0.00 positive realized profit</div>
-    </div>
-
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-emerald-200/80 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Donated</span>
-        <span class="h-7 w-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="purifTotalDonatedVal" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">₹0.00</div>
-      <div id="purifDonationCountSub" class="text-[11px] text-slate-500 dark:text-slate-400">0 purification entries recorded</div>
-    </div>
-
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-slate-200 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Balance</span>
-        <span class="h-7 w-7 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="purifRemainingVal" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">₹0.00</div>
-      <div id="purifStatusSub" class="text-[11px] text-slate-500 dark:text-slate-400">Pending purification balance</div>
-    </div>
-  </div>
-
-  <div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs">
-    <button type="button" onclick="togglePurificationTableAccordion()" class="w-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#1A1F2E]/50 dark:hover:bg-[#1A1F2E] text-xs font-semibold text-slate-700 dark:text-slate-300 transition">
-      <span class="flex items-center space-x-2">
-        <i data-lucide="calculator" class="w-4 h-4 text-teal-500"></i>
-        <span>View Trade-by-Trade Purification Calculation (Strict FIFO)</span>
-        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Profitable Trades Only</span>
-      </span>
-      <span class="flex items-center space-x-2">
-        <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium" id="purifLotsCountBadge">0 Profitable Lots</span>
-        <i data-lucide="chevron-down" id="purifAccordionChevron" class="w-4 h-4 transition-transform duration-200"></i>
-      </span>
-    </button>
-
-    <div id="purifTableContainer" class="hidden mt-3 space-y-3">
-      <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 text-[11px] text-teal-800 dark:text-teal-300">
-        <span class="flex items-center space-x-1.5">
-          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>Showing <b>profit-making closed trades only</b> (Realized P&amp;L &gt; ₹0). Loss-making trades carry ₹0.00 purification obligation and are excluded.</span>
-        </span>
-      </div>
-      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#222836] max-h-[450px] custom-scroll">
-        <table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
-          <thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
-            <tr>
-              <th class="py-2.5 px-3">Sell Date</th>
-              <th class="py-2.5 px-2">Account</th>
-              <th class="py-2.5 px-3">Stock</th>
-              <th class="py-2.5 px-2 text-right">Qty</th>
-              <th class="py-2.5 px-3 text-right">Cost Basis</th>
-              <th class="py-2.5 px-3 text-right">Proceeds</th>
-              <th class="py-2.5 px-3 text-right">Realized Profit</th>
-              <th class="py-2.5 px-3 text-right text-teal-600 dark:text-teal-400">Debt / Asset %</th>
-              <th class="py-2.5 px-3 text-right font-bold text-amber-600 dark:text-amber-400">Purification Due (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="purificationLotsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
-        </table>
-      </div>
-      <div id="purifPaginationContainer" class="flex items-center justify-between text-xs px-2 py-1 text-slate-500">
-        <span id="purifPageInfo">Showing 1–12 entries</span>
-        <div class="flex items-center space-x-2">
-          <button id="purifPrevBtn" onclick="prevPurifPage()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F2E] dark:hover:bg-[#232A3B] font-semibold disabled:opacity-40">Previous</button>
-          <div class="flex items-center space-x-1 font-semibold text-slate-700 dark:text-slate-300">
-            <span>Page</span>
-            <input type="number" id="purifJumpInput" min="1" value="1" onchange="jumpToPurifPage(this.value)" class="w-12 text-center rounded bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] py-0.5 text-xs font-bold font-mono text-slate-900 dark:text-white focus:outline-none focus:border-teal-500" />
-            <span id="purifTotalPagesLabel">of 1</span>
-          </div>
-          <button id="purifNextBtn" onclick="nextPurifPage()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F2E] dark:hover:bg-[#232A3B] font-semibold disabled:opacity-40">Next</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs space-y-3">
-    <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-      <i data-lucide="heart" class="w-4 h-4 text-emerald-500"></i>
-      <span>Purification Donations Log</span>
-    </h4>
-    <div class="overflow-x-auto max-h-[360px] custom-scroll">
-      <table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
-        <thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
-          <tr>
-            <th class="py-2.5 px-3">Date</th>
-            <th class="py-2.5 px-3">Account</th>
-            <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Amount (₹)</th>
-            <th class="py-2.5 px-3">Remarks / Recipient</th>
-            <th class="py-2.5 px-3 text-center">Action</th>
-          </tr>
-        </thead>
-        <tbody id="purificationDonationsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
-      </table>
-    </div>
-  </div>
+<div id="purificationAccountFilterGroup" class="inline-flex items-center bg-slate-100 dark:bg-[#1A1F2E] p-1 rounded-xl border border-slate-200/90 dark:border-[#222836] text-xs font-bold"></div>
 </div>
 
-<!-- SUB-PANEL 2: ZAKATH -->
-<div id="charityPanel-zakath" class="space-y-5">
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-purple-200/80 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-1.5">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Obligation</span>
-          <span id="zakathCardBadge-due" class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/60">Stocks</span>
-        </div>
-        <span class="h-7 w-7 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center"><i data-lucide="landmark" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="zakathTotalDueVal" class="text-2xl font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">₹0.00</div>
-      <div id="zakathDueSub" class="text-[11px] text-slate-500 dark:text-slate-400">Manual annual obligation</div>
-    </div>
+<div class="relative" id="donationActionDropdownWrap">
+<button type="button" onclick="toggleDonationActionDropdown(event)" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-2xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5"></i>
+<span>Record Transaction</span>
+<i data-lucide="chevron-down" id="donationDropdownChevron" class="w-3.5 h-3.5 transition-transform duration-150"></i>
+</button>
 
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-indigo-200/80 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-1.5">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Paid</span>
-          <span id="zakathCardBadge-paid" class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60">Stocks</span>
-        </div>
-        <span class="h-7 w-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="coins" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="zakathTotalPaidVal" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">₹0.00</div>
-      <div id="zakathCountSub" class="text-[11px] text-slate-500 dark:text-slate-400">0 zakath payments recorded</div>
-    </div>
-
-    <div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-slate-200 dark:border-[#222836] shadow-2xs space-y-1">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-1.5">
-          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Balance</span>
-          <span id="zakathCardBadge-bal" class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-slate-100 dark:bg-[#1A1F2E] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222836]">Stocks</span>
-        </div>
-        <span class="h-7 w-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></span>
-      </div>
-      <div id="zakathRemainingVal" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">₹0.00</div>
-      <div id="zakathStatusSub" class="text-[11px] text-slate-500 dark:text-slate-400">Pending zakath balance</div>
-    </div>
-  </div>
-
-  <div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs space-y-3">
-    <div>
-      <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-        <i data-lucide="landmark" class="w-4 h-4 text-purple-500"></i>
-        <span>Annual Zakath Obligations (By FY &amp; Source)</span>
-      </h4>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">Up to 3 obligations per FY (Stocks, Shop, Others) — Master PIN required to edit or delete</p>
-    </div>
-    <div class="overflow-x-auto max-h-[260px] custom-scroll">
-      <table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
-        <thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
-          <tr>
-            <th class="py-2.5 px-3">Financial Year</th>
-            <th class="py-2.5 px-3">Source</th>
-            <th class="py-2.5 px-3 text-right text-purple-600 dark:text-purple-400">Obligation (₹)</th>
-            <th class="py-2.5 px-3 text-right text-indigo-600 dark:text-indigo-400">Zakath Paid (₹)</th>
-            <th class="py-2.5 px-3 text-right font-bold">Balance (₹)</th>
-            <th class="py-2.5 px-3">Notes / Remarks</th>
-            <th class="py-2.5 px-3 text-center">Action</th>
-          </tr>
-        </thead>
-        <tbody id="zakathObligationsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs space-y-3">
-    <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
-      <i data-lucide="coins" class="w-4 h-4 text-indigo-500"></i>
-      <span>Zakath Payments Log</span>
-    </h4>
-    <div class="overflow-x-auto max-h-[360px] custom-scroll">
-      <table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
-        <thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
-          <tr>
-            <th class="py-2.5 px-3">Date</th>
-            <th class="py-2.5 px-3">Source</th>
-            <th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Amount (₹)</th>
-            <th class="py-2.5 px-3">Remarks / Recipient</th>
-            <th class="py-2.5 px-3 text-center">Action</th>
-          </tr>
-        </thead>
-        <tbody id="zakathPaymentsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
-      </table>
-    </div>
-  </div>
+<div id="donationActionDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white dark:bg-[#131722] rounded-2xl shadow-xl border border-slate-200 dark:border-[#222836] py-1.5 z-40 text-xs font-semibold">
+<button type="button" onclick="openZakathObligationModal()" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
+<span class="w-2 h-2 rounded-full bg-purple-500 mr-2.5 shrink-0"></span>
+<span>Set Zakath Obligation (FY)</span>
+</button>
+<button type="button" onclick="openRecordDonationModal('Zakath')" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
+<span class="w-2 h-2 rounded-full bg-indigo-500 mr-2.5 shrink-0"></span>
+<span>Record Zakath Payment</span>
+</button>
+<div class="border-t border-slate-100 dark:border-[#222836] my-1"></div>
+<button type="button" onclick="openRecordDonationModal('Purification')" class="w-full flex items-center px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-[#1A1F2E] text-slate-700 dark:text-slate-200 transition text-left">
+<span class="w-2 h-2 rounded-full bg-teal-500 mr-2.5 shrink-0"></span>
+<span>Record Purification Donation</span>
+</button>
 </div>
+</div>
+</div>
+
+<!-- Row 1: 3 Purification Summary Cards (FY + Account Filtered) -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-amber-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Obligation</span>
+<span class="h-7 w-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+<i data-lucide="scale" class="w-3.5 h-3.5"></i>
+</span>
+</div>
+<div id="purifTotalDueVal" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">₹0.00</div>
+<div id="purifTotalProfitSub" class="text-[11px] text-slate-500 dark:text-slate-400">From ₹0.00 positive realized profit</div>
+</div>
+
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-emerald-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Donated</span>
+<span class="h-7 w-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+<i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+</span>
+</div>
+<div id="purifTotalDonatedVal" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">₹0.00</div>
+<div id="purifDonationCountSub" class="text-[11px] text-slate-500 dark:text-slate-400">0 purification entries recorded</div>
+</div>
+
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-slate-200 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Purification Balance</span>
+<span class="h-7 w-7 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+</span>
+</div>
+<div id="purifRemainingVal" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">₹0.00</div>
+<div id="purifStatusSub" class="text-[11px] text-slate-500 dark:text-slate-400">Pending purification balance</div>
+</div>
+</div>
+
+<!-- Row 2: 3 Combined Zakath Summary Cards (FY Filtered Only — Combined Across All Accounts) -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-purple-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Obligation</span>
+<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/60">Combined</span>
+</div>
+<button type="button" onclick="openZakathObligationModal()" title="Add or Edit FY Zakath Obligation (PIN Protected)" class="px-2 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10.5px] font-bold flex items-center space-x-1 transition cursor-pointer">
+<i data-lucide="plus" class="w-3 h-3"></i>
+<span>Set FY</span>
+</button>
+</div>
+<div id="zakathTotalDueVal" class="text-2xl font-extrabold text-purple-600 dark:text-purple-400 tabular-nums">₹0.00</div>
+<div id="zakathDueSub" class="text-[11px] text-slate-500 dark:text-slate-400">Manual annual obligation (Combined)</div>
+</div>
+
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-indigo-200/80 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Paid (Recorded)</span>
+<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60">Combined</span>
+</div>
+<span class="h-7 w-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+<i data-lucide="coins" class="w-3.5 h-3.5"></i>
+</span>
+</div>
+<div id="zakathTotalPaidVal" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">₹0.00</div>
+<div id="zakathCountSub" class="text-[11px] text-slate-500 dark:text-slate-400">0 zakath entries recorded</div>
+</div>
+
+<div class="bg-white dark:bg-[#131722] p-4 rounded-2xl border border-slate-200 dark:border-[#222836] shadow-2xs space-y-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Zakath Balance</span>
+<span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-slate-100 dark:bg-[#1A1F2E] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#222836]">Combined</span>
+</div>
+<span class="h-7 w-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+</span>
+</div>
+<div id="zakathRemainingVal" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">₹0.00</div>
+<div id="zakathStatusSub" class="text-[11px] text-slate-500 dark:text-slate-400">Pending zakath balance</div>
+</div>
+</div>
+
+<!-- Collapsible, Paginated, Profit-Only Purification Breakdown Accordion -->
+<div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs">
+<button
+type="button"
+onclick="togglePurificationTableAccordion()"
+class="w-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#1A1F2E]/50 dark:hover:bg-[#1A1F2E] text-xs font-semibold text-slate-700 dark:text-slate-300 transition"
+>
+<span class="flex items-center space-x-2">
+<i data-lucide="calculator" class="w-4 h-4 text-teal-500"></i>
+<span>View Trade-by-Trade Purification Calculation (Strict FIFO)</span>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Profitable Trades Only</span>
+</span>
+<span class="flex items-center space-x-2">
+<span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium" id="purifLotsCountBadge">0 Profitable Lots</span>
+<i data-lucide="chevron-down" id="purifAccordionChevron" class="w-4 h-4 transition-transform duration-200"></i>
+</span>
+</button>
+
+<div id="purifTableContainer" class="hidden mt-3 space-y-3">
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/80 dark:border-teal-800/60 text-[11px] text-teal-800 dark:text-teal-300">
+<span class="flex items-center space-x-1.5">
+<i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+<span>Showing <b>profit-making closed trades only</b> (Realized P&amp;L &gt; ₹0). Loss-making trades carry ₹0.00 purification obligation and are excluded.</span>
+</span>
+</div>
+
+<div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#222836] max-h-[450px] custom-scroll">
+<table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
+<thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
+<tr>
+<th class="py-2.5 px-3">Sell Date</th>
+<th class="py-2.5 px-2">Account</th>
+<th class="py-2.5 px-3">Stock</th>
+<th class="py-2.5 px-2 text-right">Qty</th>
+<th class="py-2.5 px-3 text-right">Cost Basis</th>
+<th class="py-2.5 px-3 text-right">Proceeds</th>
+<th class="py-2.5 px-3 text-right">Realized Profit</th>
+<th class="py-2.5 px-3 text-right text-teal-600 dark:text-teal-400">Debt / Asset %</th>
+<th class="py-2.5 px-3 text-right font-bold text-amber-600 dark:text-amber-400">Purification Due (₹)</th>
+</tr>
+</thead>
+<tbody id="purificationLotsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
+</table>
+</div>
+
+<div id="purifPaginationContainer" class="flex items-center justify-between text-xs px-2 py-1 text-slate-500">
+<span id="purifPageInfo">Showing 1–12 entries</span>
+<div class="flex items-center space-x-2">
+<button id="purifPrevBtn" onclick="prevPurifPage()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F2E] dark:hover:bg-[#232A3B] font-semibold disabled:opacity-40">Previous</button>
+<div class="flex items-center space-x-1 font-semibold text-slate-700 dark:text-slate-300">
+<span>Page</span>
+<input
+type="number"
+id="purifJumpInput"
+min="1"
+value="1"
+onchange="jumpToPurifPage(this.value)"
+class="w-12 text-center rounded bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] py-0.5 text-xs font-bold font-mono text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
+/>
+<span id="purifTotalPagesLabel">of 1</span>
+</div>
+<button id="purifNextBtn" onclick="nextPurifPage()" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-[#1A1F2E] dark:hover:bg-[#232A3B] font-semibold disabled:opacity-40">Next</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Table A2: Annual Combined Zakath Obligations by Financial Year (PIN-Gated Edit/Delete) -->
+<div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+<i data-lucide="landmark" class="w-4 h-4 text-purple-500"></i>
+<span>Annual Combined Zakath Obligations (By FY)</span>
+</h4>
+<p class="text-[11px] text-slate-500 dark:text-slate-400">Manual annual Zakath obligations stored in Donations sheet (Master PIN required to add, edit, or delete)</p>
+</div>
+<button type="button" onclick="openZakathObligationModal()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center space-x-1.5 shadow-2xs transition cursor-pointer">
+<i data-lucide="plus" class="w-3.5 h-3.5"></i>
+<span>Add / Update FY Obligation</span>
+</button>
+</div>
+
+<div class="overflow-x-auto max-h-[260px] custom-scroll">
+<table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
+<thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
+<tr>
+<th class="py-2.5 px-3">Financial Year</th>
+<th class="py-2.5 px-3">Scope</th>
+<th class="py-2.5 px-3 text-right text-purple-600 dark:text-purple-400">Obligation (₹)</th>
+<th class="py-2.5 px-3 text-right text-indigo-600 dark:text-indigo-400">Zakath Paid (₹)</th>
+<th class="py-2.5 px-3 text-right font-bold">Balance (₹)</th>
+<th class="py-2.5 px-3">Notes / Remarks</th>
+<th class="py-2.5 px-3 text-center">Action</th>
+</tr>
+</thead>
+<tbody id="zakathObligationsTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
+</table>
+</div>
+</div>
+
+<!-- Table B: Recorded Zakath & Donations Log -->
+<div class="bg-white dark:bg-[#131722] rounded-xl border border-slate-200 dark:border-[#222836] p-4 shadow-2xs space-y-3">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+<i data-lucide="heart" class="w-4 h-4 text-emerald-500"></i>
+<span>Recorded Zakath &amp; Donations Log</span>
+</h4>
+</div>
+
+<div class="overflow-x-auto max-h-[360px] custom-scroll">
+<table class="w-full text-left text-[12.5px] text-slate-700 dark:text-slate-300">
+<thead class="bg-slate-50/95 dark:bg-[#0A0C10]/90 uppercase tracking-wider text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#222836] sticky top-0 z-10 backdrop-blur">
+<tr>
+<th class="py-2.5 px-3">Date</th>
+<th class="py-2.5 px-3">Account</th>
+<th class="py-2.5 px-3">Category</th>
+<th class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400">Amount (₹)</th>
+<th class="py-2.5 px-3">Remarks / Recipient</th>
+<th class="py-2.5 px-3 text-center">Action</th>
+</tr>
+</thead>
+<tbody id="donationsLogTableBody" class="divide-y divide-slate-100 dark:divide-[#222836]/80"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+</main>
+
 </div>
 
 <!-- MODAL: RECORD / EDIT TRANSACTION & CORPORATE ACTIONS -->
@@ -2364,14 +2360,6 @@ class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border
 <select id="donationAccount" onchange="clearFieldValidationError(this)" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold"></select>
 <p id="err-donationAccount" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Account is required</p>
 </div>
-<div id="donationSourceFieldGroup" class="hidden">
-<label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Zakath Source *</label>
-<select id="donationSource" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-semibold">
-<option value="Stocks">Stocks</option>
-<option value="Shop">Shop</option>
-<option value="Others">Others</option>
-</select>
-</div>
 <div>
 <label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Category (Locked)</label>
 <div id="donationCategoryLockedBadge" class="w-full bg-slate-200/80 dark:bg-[#0E121B] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-800 dark:text-slate-200 font-bold flex items-center justify-between select-none">
@@ -2429,12 +2417,11 @@ class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border
 <p id="err-zakathObligationFy" class="hidden text-[10.5px] font-semibold text-rose-500 mt-1">Financial year is required</p>
 </div>
 <div>
-<label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Source (Col G) *</label>
-<select id="zakathObligationSource" onchange="onZakathObligationFyChange()" class="w-full bg-slate-100 dark:bg-[#1A1F2E] border border-slate-300 dark:border-[#222836] rounded-lg p-2 text-slate-900 dark:text-white font-bold">
-<option value="Stocks">Stocks</option>
-<option value="Shop">Shop</option>
-<option value="Others">Others</option>
-</select>
+<label class="block text-slate-500 dark:text-slate-400 font-semibold mb-1">Scope (Locked)</label>
+<div class="w-full bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 rounded-lg p-2 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-between select-none">
+<span>Combined</span>
+<i data-lucide="lock" class="w-3.5 h-3.5 text-purple-400"></i>
+</div>
 </div>
 </div>
 
@@ -2944,4 +2931,3 @@ Review or enter month-end closing prices for your holdings as of <b id="monthEnd
 <script src="js/ui.js"></script>
 </body>
 </html>
-
