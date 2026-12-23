@@ -200,6 +200,7 @@ function enterDemoMode() {
     cashCalibration: JSON.parse(JSON.stringify(cashCalibration || { offsets: { Me: 0, Wife: 0, Mom: 0, Brother: 0 }, records: {} })),
     taxPaidChallans: JSON.parse(JSON.stringify(taxPaidChallans || {})),
     taxChallanLogs: typeof taxChallanLogs !== 'undefined' ? JSON.parse(JSON.stringify(taxChallanLogs || [])) : [],
+    ummaZakathEntries: typeof ummaZakathEntries !== 'undefined' ? JSON.parse(JSON.stringify(ummaZakathEntries || [])) : [],
     appSettings: JSON.parse(JSON.stringify(appSettings || {}))
   };
 
@@ -264,6 +265,9 @@ function completeDemoExitRestore(triggerCloudSync = true) {
     taxPaidChallans = __realPortfolioSnapshot.taxPaidChallans;
     if (typeof taxChallanLogs !== 'undefined') {
       taxChallanLogs = __realPortfolioSnapshot.taxChallanLogs;
+    }
+    if (typeof ummaZakathEntries !== 'undefined' && Array.isArray(__realPortfolioSnapshot.ummaZakathEntries)) {
+      ummaZakathEntries = __realPortfolioSnapshot.ummaZakathEntries;
     }
     appSettings = __realPortfolioSnapshot.appSettings;
     __realPortfolioSnapshot = null;
