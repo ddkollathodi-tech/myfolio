@@ -192,79 +192,34 @@ hideCloudSyncOverlay();
 refreshIcons();
 }
 
-function mergeRecordsById(incomingList, localList, actionName, payloadKey, storageKey) {
+function mergeRecordsById(incomingList, localList, actionName, payloadKey) {
 const incoming = Array.isArray(incomingList) ? incomingList : [];
-const local = Array.isArray(localList) ? localList : [];
 const serverIds = new Set(
 incoming.map(item => String(item && item.id || '').trim()).filter(Boolean)
 );
 
-const updateActionMap = {
-addTransaction: 'updateTransaction',
-addDonation: 'updateDonation',
-addTaxChallan: 'updateTaxChallan'
-};
-const deleteActionMap = {
-addTransaction: 'deleteTransaction',
-addDonation: 'deleteDonation',
-addTaxChallan: 'deleteTaxChallan'
-};
-
-const incomingById = new Map(
-incoming.map(item => [String(item && item.id || '').trim(), { ...item }])
-);
-
-const pendingCreates = [];
-const pendingUpdates = new Map();
-const pendingDeletes = new Set();
-
-local.forEach(item => {
-if (!item || item._pendingSync !== true) return;
-const localId = String(item.id || '').trim();
-if (!localId) return;
-const op = item._pendingOp || 'create';
-
-if (op === 'delete') {
-pendingDeletes.add(localId);
-incomingById.delete(localId);
-} else if (op === 'update') {
-pendingUpdates.set(localId, { ...item });
-incomingById.set(localId, { ...item });
-} else if (!serverIds.has(localId)) {
-pendingCreates.push({ ...item });
-}
+// Only re-push local records that explicitly failed offline sync (_pendingSync === true).
+// Any previously synced record missing from Google Sheets was deleted in the Sheet and must stay deleted.
+const offlinePending = (Array.isArray(localList) ? localList : []).filter(item => {
+const localId = String(item && item.id || '').trim();
+return item && item._pendingSync === true && localId && !serverIds.has(localId);
 });
 
-const replayEntry = (entry, op) => {
+offlinePending.forEach(entry => {
 const cleanEntry = { ...entry };
 delete cleanEntry._pendingSync;
-delete cleanEntry._pendingOp;
-
-const reqPayload = op === 'delete'
-? { action: deleteActionMap[actionName], id: cleanEntry.id }
-: { action: op === 'update' ? updateActionMap[actionName] : actionName, [payloadKey]: cleanEntry };
-
-if (!reqPayload.action) return;
-
-sendToSheet(reqPayload).then(ok => {
-if (!ok) return;
+sendToSheet({ action: actionName, [payloadKey]: cleanEntry }).then(ok => {
+if (ok) {
 entry._pendingSync = false;
-delete entry._pendingOp;
-if (storageKey && typeof saveJsonStorage === 'function') {
-saveJsonStorage(storageKey, local);
 }
 });
-};
+});
 
-pendingCreates.forEach(entry => replayEntry(entry, 'create'));
-pendingUpdates.forEach(entry => replayEntry(entry, 'update'));
-pendingDeletes.forEach(id => replayEntry({ id }, 'delete'));
-
-return [...incomingById.values(), ...pendingCreates];
+return [...incoming, ...offlinePending];
 }
 
 function mergeLedgerById(incomingLedger) {
-return mergeRecordsById(incomingLedger, transactions, 'addTransaction', 'transaction', STORAGE_KEY);
+return mergeRecordsById(incomingLedger, transactions, 'addTransaction', 'transaction');
 }
 
 function normalizeDonationCategory(rawCat) {
@@ -277,15 +232,13 @@ function normalizeDonationCategory(rawCat) {
 function mergeDonationsById(incomingDonations) {
   const normalizedIncoming = (Array.isArray(incomingDonations) ? incomingDonations : []).map(item => ({
     ...item,
-    category: normalizeDonationCategory(item && item.category),
-    source: String((item && item.source) || '').trim()
+    category: normalizeDonationCategory(item && item.category)
   }));
   const normalizedLocal = (Array.isArray(donations) ? donations : []).map(item => ({
     ...item,
-    category: normalizeDonationCategory(item && item.category),
-    source: String((item && item.source) || '').trim()
+    category: normalizeDonationCategory(item && item.category)
   }));
-  return mergeRecordsById(normalizedIncoming, normalizedLocal, 'addDonation', 'donation', DONATIONS_STORAGE_KEY);
+  return mergeRecordsById(normalizedIncoming, normalizedLocal, 'addDonation', 'donation');
 }
 
 async function fetchFromGoogleSheet() {
@@ -389,12 +342,12 @@ updateSectorAutocompleteOptions();
 }
 
 if (data && data.goals && typeof data.goals === 'object') {
-milestoneGoals = { ...milestoneGoals, ...data.goals };
+milestoneGoals = Object.assign(milestoneGoals, data.goals);
 saveJsonStorage(GOALS_STORAGE_KEY, milestoneGoals);
 }
 
 if (data && data.settings && typeof data.settings === 'object') {
-appSettings = { ...appSettings, ...data.settings };
+appSettings = Object.assign(appSettings, data.settings);
 saveJsonStorage(SETTINGS_STORAGE_KEY, appSettings);
 
 const cloudBackupTime = data.settings.lastDatabaseBackup;
@@ -656,4 +609,3 @@ closeSyncModal();
 updateSyncUI();
 }
 }
-
